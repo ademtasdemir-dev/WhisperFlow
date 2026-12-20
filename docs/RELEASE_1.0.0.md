@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | Datei | `WhisperFlow-Setup-1.0.0.exe` (lokal unter `.local\installer\`, nicht im Repository) |
-| Größe | 62.000.426 Bytes (≈ 59 MB) |
-| SHA-256 | `76FE12A0FF20317A061506919E22DDB9DF30796DD345F60DDBF9C8215028B5DA` |
-| Quellstand | Commit `c6ca39b` |
+| Größe | 62.000.661 Bytes (≈ 59 MB) |
+| SHA-256 | `350C3CB02D3CDBA62EAAA4EEE2CA3BDB0AF7CE996ED214D2247D711FA8CFF9D6` |
+| Quellstand | Neu gebaut nach Nachtrag „Mikrofon-Auswahl in den Einstellungen“ (ersetzt die erste Setup-Datei mit SHA-256 76FE12A0…B5DA) |
 
 Prüfen: `Get-FileHash WhisperFlow-Setup-1.0.0.exe -Algorithm SHA256`
 
@@ -18,6 +18,7 @@ Prüfen: `Get-FileHash WhisperFlow-Setup-1.0.0.exe -Algorithm SHA256`
 - Lokale Diktierung mit Whisper (Large V3, Large V3 Turbo, kleinere Modelle) in Deutsch, Türkisch, Englisch oder automatisch; GPU über Vulkan, CPU-Fallback; Hardware wird erkannt, Modell empfohlen, Download mit SHA-256-Prüfung und Fortsetzen, `.bin`-Import.
 - Globale Tasten (änderbar): F9 Start/Stopp oder Push-to-Talk, Umschalt+F9 echte Pause (Audio bleibt erhalten), Esc Abbruch (nur während eines Diktats), Strg+F9 Diktat mit Korrektur, Strg+Umschalt+N Schnellnotiz.
 - Modi Schnell und Korrektur (Regeln für Groß-/Kleinschreibung und Zeichensetzung, optional lokales Sprachmodell mit Prüfregel gegen Inhaltsänderungen). Rohtext bleibt immer gespeichert. Wörterbuch in beiden Modi.
+- Mikrofon-Auswahl in *Einstellungen → Diktat* (alle Eingabegeräte, Standard = Windows-Standardmikrofon) mit Pegeltest.
 - Modellverwaltung: entladen nie / nach Leerlauf / nach jedem Diktat, manuell laden/entladen, Grafikspeicher-Anzeige.
 - Einfügen über die Zwischenablage mit Wiederherstellung des vorherigen Inhalts (nie stilles Leeren) oder direktes Tippen.
 - Overlay: 5 Designs, Hell/Dunkel, Skins WhisperFlow-Grün und Klassik Blau-Orange, Wellenform oder sprechender Kopf, 3 Größen, Deckkraft, Logo ausblendbar, Strg+Ziehen, Position pro Monitor.
@@ -32,7 +33,7 @@ Prüfen: `Get-FileHash WhisperFlow-Setup-1.0.0.exe -Algorithm SHA256`
 
 ## Nicht getestet
 
-- Echtes Mikrofon und echte Stimme im Alltag.
+- Echtes Mikrofon und echte Stimme im Alltag, auch der Pegeltest in den Einstellungen.
 - Hotkeys und Einfügen in Teams, Word, Browser und anderen Programmen.
 - Overlay am echten Bildschirm: Strg+Ziehen, Knöpfe, mehrere Monitore, DPI-Wechsel.
 - Spiele (z. B. Call of Duty).

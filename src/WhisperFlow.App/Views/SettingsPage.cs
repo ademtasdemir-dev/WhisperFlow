@@ -39,6 +39,7 @@ public sealed class SettingsPage : UserControl, IRefreshablePage
             Ui.Switch("Töne bei Start, Pause und Ende eines Diktats", s.General.PlayFeedbackSounds, v => Update(x => x.General.PlayFeedbackSounds = v))));
 
         body.Children.Add(Ui.Card("Diktat",
+            Ui.Field("Mikrofon", new MicrophonePicker(services), "„Windows-Standardmikrofon“ folgt automatisch der Auswahl in Windows. Mit „Pegel testen“ sehen Sie, ob das Mikrofon Sie hört."),
             Ui.Field("Taste Diktat", Ui.Segment([(RecordingMode.Toggle, "Drücken = Start, nochmal = Stopp"), (RecordingMode.PushToTalk, "Gedrückt halten (Push-to-Talk)")], s.Dictation.RecordingMode, v => Update(x => x.Dictation.RecordingMode = v))),
             Ui.Field("Modus", Ui.Segment([(ProcessingMode.Fast, "Schnell"), (ProcessingMode.Correction, "Korrektur")], s.Dictation.ProcessingMode, v => Update(x => x.Dictation.ProcessingMode = v)),
                 "Schnell: ohne Nachbearbeitung, minimale Wartezeit. Korrektur: Groß-/Kleinschreibung und Zeichensetzung (optional Grammatik per lokalem Sprachmodell), ohne Inhalt oder Sprache zu ändern. Das Wörterbuch gilt in beiden Modi."),

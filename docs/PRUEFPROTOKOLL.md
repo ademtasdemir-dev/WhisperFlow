@@ -152,3 +152,10 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Installationstest nur im Testordner `.local\installtest` (still, pro Nutzer, ohne Verknüpfungen): Exit 0, 294 Dateien; Smoke-Test der installierten App bestanden (Vulkan im Kindprozess ok).
 - Deinstallation still: Exit 0; danach kein Programmordner, kein Uninstall-Eintrag, kein Autostart-Wert, kein `%LocalAppData%\WhisperFlow`; Testordner gelöscht.
 - Nicht getestet: Installer mit Oberfläche (Assistent, Rückfrage „Daten löschen“), Installation für alle Nutzer, Update über eine ältere Version.
+
+## Nachtrag 1.0.0 – Mikrofon-Auswahl in den Einstellungen
+
+- Fehler (gemeldet vom Nutzer): Die Mikrofon-Auswahl gab es nur auf der Seite „Übersicht“, nicht in den Einstellungen; einen Pegeltest gab es nicht. Vorher zeigte das Auswahlfeld zudem den Datensatz statt des Gerätenamens (in Phase F behoben).
+- Behoben: `Views/MicrophonePicker.cs` in *Einstellungen → Diktat*: alle aktiven Eingabegeräte mit Namen, erster Eintrag „Windows-Standardmikrofon“ (Standard), „Pegel testen“ mit Pegelbalken (max. 20 s, nicht während eines Diktats), „Liste aktualisieren“; Hinweis, wenn das gespeicherte Gerät fehlt. Die Übersicht lädt die Liste beim Öffnen neu.
+- Geprüft: Release-Build 0 Warnungen, 207/207 Tests, Smoke bestanden inkl. neuer Prüfung „Mikrofon-Auswahl“ (6 Einträge, Namen, Standard zuerst). Installer neu gebaut.
+- Nicht getestet: Pegeltest mit echtem Mikrofon (würde Live-Audio öffnen – bitte selbst prüfen).

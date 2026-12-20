@@ -180,6 +180,15 @@ internal static class SmokeTest
             });
         }
 
+        Check("Mikrofon-Auswahl (Namen statt Datensatz, Standard zuerst)", () =>
+        {
+            var picker = new MicrophonePicker(services);
+            var names = picker.DisplayNames;
+            if (names.Count == 0 || names[0] != "Windows-Standardmikrofon") throw new InvalidOperationException("Standardmikrofon fehlt an erster Stelle");
+            if (names.Any(n => n.Contains("AudioDevice", StringComparison.Ordinal) || n.Contains("{", StringComparison.Ordinal))) throw new InvalidOperationException("Datensatz statt Name: " + names[0]);
+            return $"{names.Count} Einträge: {string.Join(" | ", names)}";
+        });
+
         Check("Markendateien (SVG, PNG, ICO) erzeugen", () =>
         {
             var files = Branding.ExportAll(Path.Combine(outputDir, "branding"));

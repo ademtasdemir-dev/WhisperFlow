@@ -1,7 +1,7 @@
 # WhisperFlow – Aktueller Stand
 
 > Wird laufend fortgeschrieben, damit eine neue Sitzung nahtlos weitermachen kann.
-> Letzte Aktualisierung: 2026-12-20, Alle Phasen A–H abgeschlossen (Version 1.0.0). Offen sind nur die Handtests des Nutzers.
+> Letzte Aktualisierung: 2026-12-20, Alle Phasen A–H abgeschlossen (Version 1.0.0), Nachtrag Mikrofon-Auswahl in den Einstellungen. Offen sind nur die Handtests des Nutzers.
 
 ## Arbeitsmodus (Nutzerentscheid 2026-12-20): „Tempo vor Gründlichkeit“
 
