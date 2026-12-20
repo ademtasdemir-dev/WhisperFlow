@@ -58,6 +58,8 @@ public sealed class GeneralSettings
     public AppTheme Theme { get; set; } = AppTheme.Dark;
     public bool StartWithWindows { get; set; }
     public bool StartMinimizedToTray { get; set; } = true;
+    /// <summary>Schließen des Fensters blendet es nur aus; Beenden über das Tray-Menü.</summary>
+    public bool CloseToTray { get; set; } = true;
     public bool PlayFeedbackSounds { get; set; } = true;
 }
 

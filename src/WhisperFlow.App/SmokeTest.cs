@@ -135,6 +135,19 @@ internal static class SmokeTest
             return $"{count} Varianten gerendert, {widths.Count} Breiten, Größen Kapsel {string.Join("/", sizes)} px, Bilder in {dir}";
         });
 
+        Check("Beispieldaten für die Seiten (Aufnahme, Notiz, Wörterbuch, Baustein)", () =>
+        {
+            var rec = new Core.Data.RecordingRepository(services.Database);
+            rec.Insert(new Core.Data.NewRecording(DateTimeOffset.UtcNow, "hallo welt das ist ein test", "Hallo Welt, das ist ein Test.", "Hallo Welt, das ist ein Test.",
+                "de", "large-v3-turbo", "Vulkan", "correction", 3200, 210, true, null, null));
+            new Core.Data.NoteRepository(services.Database).Add("Einkauf", "Milch, Brot");
+            new Core.Data.DictionaryRepository(services.Database).Add(new Core.Data.DictionaryEntry(0, 0, Core.Data.DictionaryKind.Term, "WhisperFlow", null, null, false, true, true));
+            var snippets = new Core.Data.SnippetRepository(services.Database);
+            snippets.Add(snippets.AddCategory("E-Mail"), "Gruß", "Viele Grüße", "gruß formell");
+            var st = new Core.Data.StatisticsRepository(services.Database).Load();
+            return $"{st.Recordings} Aufnahme(n), {st.Words} Wörter, {st.Notes} Notiz(en)";
+        });
+
         Check("Diktierfunktion aufbauen (ohne Mikrofon und Hotkeys)", () =>
         {
             services.Runtime = new Runtime.DictationRuntime(services);
@@ -151,10 +164,29 @@ internal static class SmokeTest
             {
                 services.Themes.Apply(theme);
                 var file = Path.Combine(outputDir, $"shell-{theme.ToString().ToLowerInvariant()}.png");
-                var stats = RenderToPng(new ShellView(services), file);
-                return $"{Path.GetFileName(file)}, {stats}";
+                var shell = new ShellView(services);
+                var stats = RenderToPng(shell, file);
+                // Alle Seiten einzeln aufbauen und rendern (echte Daten aus der Prüf-Datenbank)
+                var pages = new List<string>();
+                foreach (var key in shell.PageKeys)
+                {
+                    var pageFile = Path.Combine(outputDir, $"page-{key}-{theme.ToString().ToLowerInvariant()}.png");
+                    shell.Navigate(key);
+                    RenderToPng(shell, pageFile);
+                    pages.Add(key);
+                }
+
+                return $"{Path.GetFileName(file)}, {stats}; Seiten gerendert: {string.Join(", ", pages)}";
             });
         }
+
+        Check("Markendateien (SVG, PNG, ICO) erzeugen", () =>
+        {
+            var files = Branding.ExportAll(Path.Combine(outputDir, "branding"));
+            var ico = File.ReadAllBytes(files.First(f => f.EndsWith(".ico", StringComparison.Ordinal)));
+            if (ico.Length < 1000 || ico[2] != 1) throw new InvalidOperationException("ICO ungültig");
+            return $"{files.Count} Dateien, ICO mit {BitConverter.ToUInt16(ico, 4)} Größen";
+        });
 
         services.Themes.Apply(requested);
         services.Runtime?.Dispose();

@@ -4,7 +4,10 @@ using WhisperFlow.Core.Logging;
 
 namespace WhisperFlow.Core.Audio;
 
-public sealed record AudioDevice(string Id, string Name, bool IsDefault);
+public sealed record AudioDevice(string Id, string Name, bool IsDefault)
+{
+    public override string ToString() => Name;
+}
 
 /// <summary>Liefert Mikrofon-Daten als Mono-float in der Geräte-Abtastrate.</summary>
 public interface IAudioSource : IDisposable

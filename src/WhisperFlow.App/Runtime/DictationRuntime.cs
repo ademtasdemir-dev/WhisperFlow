@@ -39,13 +39,19 @@ public sealed class DictationRuntime : IDisposable
         Dictation = new DictationController(
             () => new WasapiAudioSource(_services.Settings.Current.Dictation.MicrophoneId, _services.Log),
             Models, Inserter, dictationStore, () => _services.Settings.Current, services.Log);
-        _matcher = new HotkeyMatcher(settings.Hotkeys, Dictation.IsApplicable);
+        _matcher = new HotkeyMatcher(settings.Hotkeys, a => !HotkeysSuspended && Dictation.IsApplicable(a));
         _http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"WhisperFlow/{AppInfo.Version}");
         Downloader = new ModelDownloader(_http, services.Log);
         Dictionary = new DictionaryRepository(services.Database);
         Corrector = new Core.Correction.TextCorrector(() => _services.Settings.Current, () => Dictionary.All(),
-            new Core.Correction.LlmCorrector(_http, services.Log), services.Log);
+            new Core.Correction.LlmCorrector(_http, services.Log), services.Log, spoken =>
+            {
+                var snippets = new SnippetRepository(services.Database);
+                if (snippets.FindByTrigger(spoken) is not { } s) return null;
+                snippets.MarkUsed(s.Id);
+                return s.Body;
+            });
         Dictation.Corrector = Corrector;
 
         Dictation.StatusChanged += (_, s) => Sounds.OnStatus(s, _services.Settings.Current.General.PlayFeedbackSounds);
@@ -75,6 +81,15 @@ public sealed class DictationRuntime : IDisposable
 
     /// <summary>Hardware und Backends sind ermittelt.</summary>
     public event EventHandler? HardwareReady;
+
+    /// <summary>Während der Tasteneingabe im Hotkey-Editor: globale Tasten lösen nichts aus und gehen an das Fenster.</summary>
+    public bool HotkeysSuspended
+    {
+        get => Volatile.Read(ref _hotkeysSuspended);
+        set => Volatile.Write(ref _hotkeysSuspended, value);
+    }
+
+    private bool _hotkeysSuspended;
 
     public void Start()
     {

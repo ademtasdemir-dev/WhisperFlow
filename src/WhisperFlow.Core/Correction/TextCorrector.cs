@@ -9,7 +9,12 @@ namespace WhisperFlow.Core.Correction;
 /// Nachbearbeitung eines Diktats. Schnellmodus: nur Wörterbuch (falls Einträge vorhanden).
 /// Korrekturmodus: Regeln → optional LLM (mit Prüfregel) → Wörterbuch. Der Rohtext bleibt immer gespeichert.
 /// </summary>
-public sealed class TextCorrector(Func<AppSettings> settings, Func<IReadOnlyList<DictionaryEntry>> dictionary, LlmCorrector? llm, ILogger? logger = null)
+public sealed class TextCorrector(
+    Func<AppSettings> settings,
+    Func<IReadOnlyList<DictionaryEntry>> dictionary,
+    LlmCorrector? llm,
+    ILogger? logger = null,
+    Func<string, string?>? snippetForTrigger = null)
     : ITextCorrector
 {
     private readonly ILogger _log = logger ?? NullLogger.Instance;
@@ -19,6 +24,8 @@ public sealed class TextCorrector(Func<AppSettings> settings, Func<IReadOnlyList
     public async Task<string?> CorrectAsync(string rawText, string language, bool fullCorrection, CancellationToken ct)
     {
         var s = settings();
+        // Gesprochenes Kürzel eines Textbausteins (nur wenn eingeschaltet) → Baustein statt Diktat
+        if (s.Snippets.VoiceTriggerEnabled && snippetForTrigger?.Invoke(rawText) is { } snippet) return snippet;
         var text = rawText;
         if (fullCorrection)
         {

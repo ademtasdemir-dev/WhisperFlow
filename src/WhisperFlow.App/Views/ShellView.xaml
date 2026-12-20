@@ -5,21 +5,11 @@
              Foreground="{DynamicResource Brush.TextPrimary}"
              Background="{DynamicResource Brush.WindowBackground}"
              UseLayoutRounding="True" SnapsToDevicePixels="True">
-    <UserControl.Resources>
-        <DataTemplate x:Key="StatusRowTemplate">
-            <Grid Margin="0,4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="180" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource Text.Label}" Text="{Binding Label}" />
-                <TextBlock Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding Value}" />
-            </Grid>
-        </DataTemplate>
-    </UserControl.Resources>
-
-    <!-- VORLÄUFIGE Shell (Phase B/C). Die echten Bereiche entstehen in Phase F. -->
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="232" />
             <ColumnDefinition Width="*" />
@@ -29,11 +19,7 @@
         <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar}">
             <DockPanel Margin="14,20,14,16">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,28">
-                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Brush.Accent}">
-                        <Path Data="M5,9 L8,21 L11,12 L14,21 L17,9" Stroke="{DynamicResource Brush.OnAccent}" StrokeThickness="2.4"
-                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                              Width="22" Height="30" Stretch="None" HorizontalAlignment="Center" />
-                    </Border>
+                    <Image x:Name="LogoImage" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="WhisperFlow" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold"
                                FontFamily="{StaticResource Font.Display}" Foreground="{DynamicResource Brush.SidebarText}" />
                 </StackPanel>
@@ -41,204 +27,49 @@
                 <TextBlock DockPanel.Dock="Bottom" Margin="6,12,0,0" FontSize="11" Foreground="{DynamicResource Brush.SidebarTextMuted}"
                            Text="{Binding VersionText, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                <StackPanel>
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsChecked="True" Content="Systemstatus" />
-                    <TextBlock Margin="8,18,0,6" FontSize="11" Foreground="{DynamicResource Brush.SidebarTextMuted}"
-                               Text="FOLGT IN DEN NÄCHSTEN PHASEN" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Aufnahmen" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Notizen" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Wörterbuch" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Textbausteine" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Statistik" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="KI-Modelle" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Overlay-Studio" />
-                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Einstellungen" />
+                <StackPanel x:Name="NavPanel">
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="overview" Content="Übersicht" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="recordings" Content="Aufnahmen" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="notes" Content="Notizen" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="dictionary" Content="Wörterbuch" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="snippets" Content="Textbausteine" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="statistics" Content="Statistik" Checked="OnNav" />
+                    <TextBlock Margin="8,18,0,6" FontSize="11" Foreground="{DynamicResource Brush.SidebarTextMuted}" Text="EINRICHTEN" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="models" Content="KI-Modelle" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="overlay" Content="Overlay-Studio" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" Tag="settings" Content="Einstellungen" Checked="OnNav" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- Inhalt -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="36,28,36,32" MaxWidth="980" HorizontalAlignment="Stretch">
-                <Grid Margin="0,0,0,6">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource Text.PageTitle}" Text="Systemstatus" VerticalAlignment="Center" />
-                    <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
-                            BorderThickness="1" CornerRadius="7" Padding="3" VerticalAlignment="Center">
+        <ContentControl x:Name="PageHost" Grid.Column="1" Focusable="False" />
+
+        <!-- Untere Leiste -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Brush.BottomBar}" BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="0,1,0,0" Padding="18,8">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="BarDot" Width="10" Height="10" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="BarState" Margin="8,0,18,0" Text="Bereit" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.BottomBarText}" MinWidth="110" />
+                    <TextBlock Text="Modus" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="7" Padding="3">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="ThemeDark" Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
-                                         Content="Dunkel" Checked="OnThemeChecked" AutomationProperties.Name="Darstellung dunkel" />
-                            <RadioButton x:Name="ThemeLight" Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
-                                         Content="Hell" Checked="OnThemeChecked" AutomationProperties.Name="Darstellung hell" />
-                            <RadioButton x:Name="ThemeSystem" Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
-                                         Content="Wie Windows" Checked="OnThemeChecked" AutomationProperties.Name="Darstellung wie Windows" />
+                            <RadioButton x:Name="ModeFast" Style="{StaticResource RadioButton.Segment}" GroupName="BarMode" Content="Schnell"
+                                         Checked="OnModeChecked" ToolTip="Ohne Nachbearbeitung, minimale Wartezeit (Teams, Chat, Unterricht)" />
+                            <RadioButton x:Name="ModeCorrection" Style="{StaticResource RadioButton.Segment}" GroupName="BarMode" Content="Korrektur"
+                                         Checked="OnModeChecked" ToolTip="Groß-/Kleinschreibung und Zeichensetzung korrigieren; Inhalt und Sprache bleiben gleich" />
                         </StackPanel>
                     </Border>
-                </Grid>
-                <TextBlock Style="{StaticResource Text.Label}" Margin="0,0,0,22" TextWrapping="Wrap"
-                           Text="Vorläufige Ansicht: Diktat und Modellverwaltung sind aktiv. Overlay und die übrigen Bereiche folgen in den nächsten Bauphasen." />
-
-                <!-- Warnungen (z. B. andere Diktier-App mit gleicher Taste) -->
-                <Border x:Name="WarningBanner" Visibility="Collapsed" Margin="0,0,0,16" Padding="14,10" CornerRadius="8"
-                        Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Warning}" BorderThickness="1">
-                    <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextPrimary}" />
-                </Border>
-
-                <!-- Erster Start / Modell wählen und herunterladen -->
-                <Border x:Name="SetupCard" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Section}" Text="Spracherkennung einrichten" />
-                        <TextBlock x:Name="SetupHardwareText" Style="{StaticResource Text.Label}" TextWrapping="Wrap" Margin="0,0,0,6"
-                                   Text="Hardware wird erkannt …" />
-                        <TextBlock x:Name="SetupRecommendText" TextWrapping="Wrap" Margin="0,0,0,12" FontWeight="SemiBold" />
-                        <ItemsControl x:Name="ModelChoices" Margin="0,0,0,12">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <RadioButton GroupName="ModelChoice" Margin="0,3" IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="OnModelChoiceChecked"
-                                                 Foreground="{DynamicResource Brush.TextPrimary}" VerticalContentAlignment="Center">
-                                        <StackPanel Margin="6,0,0,0">
-                                            <TextBlock>
-                                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
-                                                <Run Text="{Binding Tag, Mode=OneWay}" Foreground="{DynamicResource Brush.AccentText}" />
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Label}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </RadioButton>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Style="{StaticResource Text.Label}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                   Text="Der Download startet erst nach Ihrem Klick. Quelle: huggingface.co (ggerganov/whisper.cpp). Die Datei wird per SHA-256 geprüft; ein abgebrochener Download wird beim nächsten Mal fortgesetzt." />
-                        <Grid x:Name="DownloadProgressPanel" Visibility="Collapsed" Margin="0,0,0,10">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <ProgressBar x:Name="DownloadProgress" Minimum="0" Maximum="1" />
-                            <TextBlock x:Name="DownloadProgressText" Grid.Row="1" Style="{StaticResource Text.Label}" Margin="0,6,0,0" />
-                        </Grid>
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="DownloadButton" Style="{StaticResource Button.Primary}" Content="Herunterladen" Click="OnDownload" Margin="0,0,10,0" />
-                            <Button x:Name="CancelDownloadButton" Content="Abbrechen" Click="OnCancelDownload" Margin="0,0,10,0" Visibility="Collapsed" />
-                            <Button x:Name="ImportButton" Content="Vorhandene Datei importieren …" Click="OnImportModel" Margin="0,0,10,0" />
-                            <Button x:Name="UseInstalledButton" Content="Auswahl verwenden" Click="OnUseSelectedModel" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- Spracherkennung -->
-                <Border x:Name="ModelCard" Style="{StaticResource Card}" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Section}" Text="Spracherkennung" />
-                        <ItemsControl x:Name="ModelRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
-                        <Grid Margin="0,10,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="180" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource Text.Label}" Text="Modell entladen" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
-                                        BorderThickness="1" CornerRadius="7" Padding="3">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton x:Name="UnloadNever" Style="{StaticResource RadioButton.Segment}" GroupName="Unload"
-                                                     Content="Nie" Checked="OnUnloadPolicyChecked" />
-                                        <RadioButton x:Name="UnloadIdle" Style="{StaticResource RadioButton.Segment}" GroupName="Unload"
-                                                     Content="Nach Leerlauf" Checked="OnUnloadPolicyChecked" />
-                                        <RadioButton x:Name="UnloadEach" Style="{StaticResource RadioButton.Segment}" GroupName="Unload"
-                                                     Content="Nach jedem Diktat" Checked="OnUnloadPolicyChecked" />
-                                    </StackPanel>
-                                </Border>
-                                <TextBox x:Name="UnloadMinutesBox" Width="56" Margin="12,0,6,0" VerticalContentAlignment="Center"
-                                         LostFocus="OnUnloadMinutesChanged" KeyDown="OnUnloadMinutesKeyDown"
-                                         AutomationProperties.Name="Minuten bis zum Entladen" />
-                                <TextBlock x:Name="UnloadMinutesLabel" Text="Minuten ohne Diktat" Style="{StaticResource Text.Label}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Grid>
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                            <Button x:Name="LoadButton" Style="{StaticResource Button.Primary}" Content="Modell laden" Click="OnLoadModel" Margin="0,0,10,0" />
-                            <Button x:Name="UnloadButton" Content="Modell entladen" Click="OnUnloadModel" Margin="0,0,10,0" />
-                            <Button Content="Anderes Modell …" Click="OnShowSetup" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- Diktat -->
-                <Border x:Name="DictationCard" Style="{StaticResource Card}" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Section}" Text="Diktat" />
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Ellipse x:Name="StateDot" Width="12" Height="12" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="DictationStateText" Margin="10,0,0,0" FontSize="18" FontWeight="SemiBold" Text="Bereit" VerticalAlignment="Center" />
-                            <TextBlock x:Name="DictationTimeText" Margin="12,0,0,0" Style="{StaticResource Text.Label}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <ItemsControl x:Name="HotkeyRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="180" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock Style="{StaticResource Text.Label}" Text="Mikrofon" VerticalAlignment="Center" />
-                            <ComboBox x:Name="MicrophoneBox" Grid.Column="1" MaxWidth="460" HorizontalAlignment="Left" MinWidth="320"
-                                      DisplayMemberPath="Name" SelectionChanged="OnMicrophoneChanged" AutomationProperties.Name="Mikrofon" />
-                            <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="Sprache" VerticalAlignment="Center" Margin="0,10,0,0" />
-                            <Border Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Margin="0,10,0,0" Background="{DynamicResource Brush.Surface}"
-                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="7" Padding="3">
-                                <StackPanel Orientation="Horizontal">
-                                    <RadioButton x:Name="LangDe" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Deutsch" Tag="de" Checked="OnLanguageChecked" />
-                                    <RadioButton x:Name="LangTr" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Türkisch" Tag="tr" Checked="OnLanguageChecked" />
-                                    <RadioButton x:Name="LangEn" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Englisch" Tag="en" Checked="OnLanguageChecked" />
-                                    <RadioButton x:Name="LangAuto" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Automatisch" Tag="auto" Checked="OnLanguageChecked" />
-                                </StackPanel>
-                            </Border>
-                            <TextBlock Grid.Row="2" Style="{StaticResource Text.Label}" Text="Einfügen" VerticalAlignment="Center" Margin="0,10,0,0" />
-                            <Border Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Margin="0,10,0,0" Background="{DynamicResource Brush.Surface}"
-                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="7" Padding="3">
-                                <StackPanel Orientation="Horizontal">
-                                    <RadioButton x:Name="InsertPaste" Style="{StaticResource RadioButton.Segment}" GroupName="Insert" Content="Über Zwischenablage" Checked="OnInsertChecked" />
-                                    <RadioButton x:Name="InsertType" Style="{StaticResource RadioButton.Segment}" GroupName="Insert" Content="Direkt tippen" Checked="OnInsertChecked" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                        <TextBlock Style="{StaticResource Text.Label}" Text="Letztes Diktat" Margin="0,16,0,4" />
-                        <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="6" Padding="12,10">
-                            <TextBlock x:Name="LastResultText" TextWrapping="Wrap" Text="Noch kein Diktat in dieser Sitzung." />
-                        </Border>
-                        <TextBlock x:Name="LastResultInfo" Style="{StaticResource Text.Label}" Margin="0,6,0,0" TextWrapping="Wrap" />
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                            <Button x:Name="ToggleDictationButton" Style="{StaticResource Button.Primary}" Content="Diktat starten" Click="OnToggleDictation" Margin="0,0,10,0" />
-                            <Button Content="Letztes Diktat kopieren" Click="OnCopyLast" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Section}" Text="Anwendung" />
-                        <ItemsControl x:Name="GeneralRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Section}" Text="Datenbank" />
-                        <ItemsControl x:Name="DatabaseRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
-                    </StackPanel>
-                </Border>
-
-                <StackPanel Orientation="Horizontal">
-                    <Button Style="{StaticResource Button.Primary}" Content="Datenordner öffnen" Click="OnOpenDataFolder" Margin="0,0,10,0" />
-                    <Button Content="Aktualisieren" Click="OnRefresh" />
+                    <TextBlock Text="Sprache" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="18,0,8,0" />
+                    <ComboBox x:Name="BarLanguage" Width="140" SelectionChanged="OnBarLanguageChanged" AutomationProperties.Name="Sprache" />
                 </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="BarModel" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Button x:Name="BarToggle" Style="{StaticResource Button.Primary}" Content="Diktat starten" Click="OnBarToggle" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
     </Grid>
 </UserControl>

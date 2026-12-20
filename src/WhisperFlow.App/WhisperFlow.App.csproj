@@ -4,6 +4,12 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- WinForms nur für das Tray-Symbol (NotifyIcon), wie in der alten App -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF-App: DPI-Verhalten kommt aus app.manifest (PerMonitorV2), nicht aus WinForms -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+
     <AssemblyName>WhisperFlow</AssemblyName>
     <RootNamespace>WhisperFlow.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -19,6 +25,14 @@
     <!-- Native Whisper-Bibliotheken: CPU (AVX und NoAVX) und Vulkan. CUDA bewusst nicht enthalten. -->
     <PackageReference Include="Whisper.net.Runtime" />
     <PackageReference Include="Whisper.net.Runtime.Vulkan" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Keine globalen WinForms/Drawing-Usings: sonst Namenskonflikte mit WPF (Application, Color, …) -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="Assets\app.ico" />
+
   </ItemGroup>
 
   <ItemGroup>

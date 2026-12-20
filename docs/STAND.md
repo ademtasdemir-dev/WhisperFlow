@@ -1,7 +1,7 @@
 # WhisperFlow – Aktueller Stand
 
 > Wird laufend fortgeschrieben, damit eine neue Sitzung nahtlos weitermachen kann.
-> Letzte Aktualisierung: 2026-12-20, Phase E abgeschlossen, Phase F (Hauptoberfläche) beginnt.
+> Letzte Aktualisierung: 2026-12-20, Phase F und G abgeschlossen, Phase H (Release, Installer, README) beginnt.
 
 ## Arbeitsmodus (Nutzerentscheid 2026-12-20): „Tempo vor Gründlichkeit“
 
@@ -20,8 +20,8 @@
 | C | Diktier-Kern: Hardware, Modelle/Download, Whisper, Audio mit Pause, Hotkeys, Zwischenablage, Diktat-Ablauf, Diagnose | **fertig** (172 Tests, Smoke, Selbsttest Eingabe, e2e). Diagnose: `DIAGNOSE_SCHREIBWEISE.md` |
 | D | Korrektur: `Core/Correction` (RuleCorrector, ContentGuard, DictionaryApplier, LlmCorrector, TextCorrector), `Data/DictionaryRepository` | **fertig** |
 | E | Overlay: `Core/Overlay/OverlayLayout.cs` (Maße, Position, Pegelpuffer), `App/Overlay/` (OverlayWindow, OverlayVisual, OverlayPalette); in `App.xaml.cs` erzeugt | **fertig** |
-| F | Hauptoberfläche (Übersicht, Aufnahmen, Notizen, Wörterbuch, Textbausteine, Statistik, KI-Modelle, Overlay-Studio, Einstellungen, untere Leiste, Tray) | offen |
-| G | Branding (Logo/Icons SVG, PNG, ICO) | offen |
+| F | Hauptoberfläche: `App/Views/*Page*` (9 Seiten), `ShellView` (Navigation, untere Leiste), `TrayIcon.cs`, `Autostart.cs`; Daten: `Core/Data/Repositories.cs`, `Export.cs` | **fertig** |
+| G | Branding: `App/Branding.cs` (eine Vektorquelle), `docs/branding/` (SVG, PNG, ICO), `App/Assets/app.ico`; neu erzeugen: `WhisperFlow.exe --export-brand=<Ordner>` | **fertig** |
 | H | Release-Build, Installer, README | offen |
 
 ## Wichtige Bausteine (Phase C)
@@ -42,7 +42,7 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 
 ## Offen / nächste Schritte
 
-1. Phase F: Hauptoberfläche mit allen Seiten, untere Leiste, Tray (Basis: TrayIconManager aus _reference kopieren, „Sohbet“ entfernen).
+1. Phase H: Release-Build, Inno-Setup-Installer (Basis: installer/Sohbet.iss aus _reference kopieren, angepasst), Test nur in Testordner, Deinstallation, README.
 2. Danach E, F, G, H wie oben.
 
 ## Nutzer-Zusatz (2026-12-20)
@@ -52,7 +52,7 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 
 ## Hinweise
 
-- Immer über `scripts\Build.ps1` bauen (alle Caches in `.local\`).
+- Immer über `scripts\Build.ps1` bauen (alle Caches in `.local\`). ACHTUNG: `-Task Smoke` baut nicht selbst – vorher `-Task Build`.
 - App mit `--data-dir=` starten, wenn `%LocalAppData%\WhisperFlow` nicht angelegt werden soll.
 - Die alte App belegt F9 – WhisperFlow warnt, wenn sie läuft.
 - FTS-Suche faltet „ß“ nicht zu „ss“ (bekannte Grenze).

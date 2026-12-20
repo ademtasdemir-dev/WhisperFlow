@@ -12,6 +12,8 @@ using WhisperFlow.Core.Models;
 using WhisperFlow.Core.Settings;
 using WhisperFlow.Core.Transcription;
 
+using WhisperFlow.Core.Correction;
+
 namespace WhisperFlow.App.Views;
 
 /// <summary>Auswahl-Eintrag für die Modellliste der Einrichtung.</summary>
@@ -25,26 +27,25 @@ public sealed class ModelChoice(ModelEntry entry, string tag, string detail, boo
     public bool IsSelected { get; set; }
 }
 
-public partial class ShellView
+public partial class ModelsPage : UserControl
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-    private DispatcherTimer? _ticker;
+    private readonly AppServices _services;
     private CancellationTokenSource? _downloadCts;
     private bool _syncing;
     private bool _forceSetup;
+    private StackPanel? _installedPanel;
 
-    private Runtime.DictationRuntime? Runtime => _services.Runtime;
-
-    private void InitDictation()
+    public ModelsPage(AppServices services)
     {
-        SyncDictationSettings();
+        _services = services;
+        InitializeComponent();
+        SyncUnloadSettings();
         if (Runtime is not { } rt)
         {
-            DictationStateText.Text = "Diktierfunktion im Prüfmodus nicht aktiv";
             ModelRows.ItemsSource = new[] { new StatusRow("Zustand", "im Prüfmodus nicht gestartet") };
-            HotkeyRows.ItemsSource = HotkeyDescriptions();
             ModelCard.IsEnabled = false;
-            DictationCard.IsEnabled = false;
+            BuildExtraSections();
             return;
         }
 
@@ -54,49 +55,12 @@ public partial class ShellView
             RefreshSetup();
             RefreshModel();
         });
-        rt.Dictation.StatusChanged += (_, s) => Dispatcher.BeginInvoke(() => ShowDictationState(s.State, s.Message));
-        rt.Dictation.Completed += (_, o) => Dispatcher.BeginInvoke(() => ShowOutcome(o));
-
-        _ticker = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _ticker.Tick += (_, _) => OnTick();
-        _ticker.Start();
-        Unloaded += (_, _) => _ticker?.Stop();
-        Loaded += (_, _) => _ticker?.Start();
-
-        LoadMicrophones();
         RefreshSetup();
         RefreshModel();
-        ShowDictationState(rt.Dictation.State, null);
-        RefreshWarnings();
+        BuildExtraSections();
     }
 
-    private void OnTick()
-    {
-        if (Runtime is not { } rt) return;
-        if (rt.Dictation.State is DictationState.Recording or DictationState.Paused)
-        {
-            DictationTimeText.Text = rt.Dictation.RecordedDuration.ToString(@"m\:ss", German);
-        }
-
-        if (DateTime.Now.Second % 5 == 0) rt.Models.RefreshVram();
-    }
-
-    private void RefreshWarnings()
-    {
-        var warnings = new List<string>();
-        if (Runtime is { OtherDictationAppRunning: true })
-        {
-            warnings.Add("Die alte Diktier-App läuft noch. Beide Programme reagieren auf F9 – bitte die alte App beenden oder hier eine andere Taste wählen.");
-        }
-
-        if (Runtime?.HotkeyError is { } err) warnings.Add($"Globale Tasten sind nicht verfügbar: {err}");
-        var issues = HotkeyValidator.Validate(_services.Settings.Current.Hotkeys).Where(i => i.IsError).ToList();
-        warnings.AddRange(issues.Select(i => $"Taste für „{ActionName(i.Action)}“: {i.Message}"));
-
-        WarningBanner.Visibility = warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        WarningText.Text = string.Join(Environment.NewLine, warnings);
-    }
-
+    private Runtime.DictationRuntime? Runtime => _services.Runtime;
     // ---------- Einrichtung / Modellwahl ----------
 
     private void RefreshSetup()
@@ -140,6 +104,7 @@ public partial class ShellView
 
         ModelChoices.ItemsSource = choices;
         UpdateSetupButtons();
+        RefreshInstalled();
     }
 
     private ModelChoice? SelectedChoice => (ModelChoices.ItemsSource as IEnumerable<ModelChoice>)?.FirstOrDefault(c => c.IsSelected);
@@ -317,7 +282,7 @@ public partial class ShellView
         if (_syncing) return;
         var policy = sender == UnloadNever ? ModelUnloadPolicy.Never : sender == UnloadEach ? ModelUnloadPolicy.AfterEachTranscription : ModelUnloadPolicy.AfterIdle;
         _services.Settings.Update(s => s.Models.UnloadPolicy = policy);
-        SyncDictationSettings();
+        SyncUnloadSettings();
         if (policy == ModelUnloadPolicy.Never && Runtime is { } rt) _ = rt.Models.TryLoadAsync();
         RefreshModel();
     }
@@ -335,148 +300,10 @@ public partial class ShellView
             _services.Settings.Update(s => s.Models.UnloadAfterMinutes = minutes);
         }
 
-        SyncDictationSettings(); // zeigt den normalisierten Wert (1–1440)
+        SyncUnloadSettings(); // zeigt den normalisierten Wert (1–1440)
         RefreshModel();
-    }
-
-    // ---------- Diktat ----------
-
-    private void SyncDictationSettings()
-    {
-        _syncing = true;
-        var s = _services.Settings.Current;
-        UnloadNever.IsChecked = s.Models.UnloadPolicy == ModelUnloadPolicy.Never;
-        UnloadIdle.IsChecked = s.Models.UnloadPolicy == ModelUnloadPolicy.AfterIdle;
-        UnloadEach.IsChecked = s.Models.UnloadPolicy == ModelUnloadPolicy.AfterEachTranscription;
-        UnloadMinutesBox.Text = s.Models.UnloadAfterMinutes.ToString(German);
-        var idle = s.Models.UnloadPolicy == ModelUnloadPolicy.AfterIdle;
-        UnloadMinutesBox.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
-        UnloadMinutesLabel.Visibility = UnloadMinutesBox.Visibility;
-        LangDe.IsChecked = s.Dictation.Language == "de";
-        LangTr.IsChecked = s.Dictation.Language == "tr";
-        LangEn.IsChecked = s.Dictation.Language == "en";
-        LangAuto.IsChecked = s.Dictation.Language == "auto";
-        InsertPaste.IsChecked = s.Output.InsertMethod == InsertMethod.ClipboardPaste;
-        InsertType.IsChecked = s.Output.InsertMethod == InsertMethod.DirectTyping;
-        HotkeyRows.ItemsSource = HotkeyDescriptions();
-        _syncing = false;
-    }
-
-    private IReadOnlyList<StatusRow> HotkeyDescriptions() =>
-        _services.Settings.Current.Hotkeys.Where(b => b.Enabled && b.VirtualKey != 0)
-            .Select(b => new StatusRow(ActionName(b.Action), HotkeyValidator.Describe(b) + (b.Action == HotkeyAction.DictateWithCorrection ? " (Korrektur folgt in Phase D)" : "")))
-            .ToList();
-
-    private static string ActionName(HotkeyAction a) => a switch
-    {
-        HotkeyAction.ToggleRecording => "Diktat starten/stoppen",
-        HotkeyAction.PauseResume => "Pause/Fortsetzen",
-        HotkeyAction.Cancel => "Abbrechen",
-        HotkeyAction.DictateWithCorrection => "Diktat mit Korrektur",
-        HotkeyAction.QuickNote => "Schnellnotiz",
-        _ => a.ToString()
-    };
-
-    private void LoadMicrophones()
-    {
-        _syncing = true;
-        try
-        {
-            var devices = new List<AudioDevice> { new(string.Empty, "Windows-Standardmikrofon", false) };
-            devices.AddRange(AudioDevices.ListMicrophones().Select(d => d.IsDefault ? d with { Name = d.Name + " (Standard)" } : d));
-            MicrophoneBox.ItemsSource = devices;
-            var id = _services.Settings.Current.Dictation.MicrophoneId;
-            MicrophoneBox.SelectedItem = devices.FirstOrDefault(d => d.Id == id) ?? devices[0];
-        }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
-        {
-            _services.Log.Warn("UI", "Mikrofone konnten nicht aufgelistet werden.", ex);
-        }
-        finally
-        {
-            _syncing = false;
-        }
-    }
-
-    private void OnMicrophoneChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_syncing || MicrophoneBox.SelectedItem is not AudioDevice d) return;
-        _services.Settings.Update(s => s.Dictation.MicrophoneId = d.Id);
-        _services.Log.Info("UI", $"Mikrofon gewählt: {d.Name}.");
-    }
-
-    private void OnLanguageChecked(object sender, RoutedEventArgs e)
-    {
-        if (_syncing || sender is not RadioButton { Tag: string lang }) return;
-        _services.Settings.Update(s => s.Dictation.Language = lang);
-    }
-
-    private void OnInsertChecked(object sender, RoutedEventArgs e)
-    {
-        if (_syncing) return;
-        var method = sender == InsertType ? InsertMethod.DirectTyping : InsertMethod.ClipboardPaste;
-        _services.Settings.Update(s => s.Output.InsertMethod = method);
-    }
-
-    private void ShowDictationState(DictationState state, string? message)
-    {
-        (DictationStateText.Text, StateDot.Fill) = state switch
-        {
-            DictationState.Recording => ("Aufnahme läuft", (System.Windows.Media.Brush)FindResource("Brush.Danger")),
-            DictationState.Paused => ("Pausiert – Audio bleibt erhalten", (System.Windows.Media.Brush)FindResource("Brush.Warning")),
-            DictationState.Processing => ("Verarbeitung …", (System.Windows.Media.Brush)FindResource("Brush.Accent")),
-            _ => ("Bereit", (System.Windows.Media.Brush)FindResource("Brush.Success"))
-        };
-        if (state == DictationState.Idle) DictationTimeText.Text = "";
-        ToggleDictationButton.Content = state switch
-        {
-            DictationState.Recording or DictationState.Paused => "Diktat beenden",
-            DictationState.Processing => "Verarbeitung läuft …",
-            _ => "Diktat starten"
-        };
-        ToggleDictationButton.IsEnabled = state != DictationState.Processing;
-    }
-
-    private void ShowOutcome(DictationOutcome o)
-    {
-        if (o.FinalText is { Length: > 0 } text) LastResultText.Text = text;
-        var parts = new List<string> { o.Message };
-        if (o.Transcription is { } t) parts.Add($"{o.AudioDuration.TotalSeconds.ToString("0.0", German)} s Audio, erkannt in {t.TranscriptionMs} ms ({t.Backend}), Sprache {t.Language}");
-        LastResultInfo.Text = string.Join(" · ", parts);
-        if (o.Kind is DictationOutcomeKind.Failed or DictationOutcomeKind.NothingRecognized or DictationOutcomeKind.NotInserted)
-        {
-            LastResultInfo.Foreground = (System.Windows.Media.Brush)FindResource(o.Kind == DictationOutcomeKind.NothingRecognized ? "Brush.TextSecondary" : "Brush.Danger");
-        }
-        else
-        {
-            LastResultInfo.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSecondary");
-        }
-
-        Refresh();
-        RefreshModel();
-    }
-
-    private async void OnToggleDictation(object sender, RoutedEventArgs e)
-    {
-        if (Runtime is not { } rt) return;
-        // Über den Knopf diktiert, landet der Text im Feld „Letztes Diktat“ – eingefügt wird in das Fenster, das danach aktiv ist.
-        await rt.Dictation.ToggleAsync();
-    }
-
-    private void OnCopyLast(object sender, RoutedEventArgs e)
-    {
-        if (Runtime?.Dictation.LastOutcome?.FinalText is { Length: > 0 } text)
-        {
-            try
-            {
-                Clipboard.SetText(text);
-            }
-            catch (System.Runtime.InteropServices.COMException)
-            {
-                // Zwischenablage blockiert – ohne Folgen
-            }
-        }
     }
 
     private static string FormatDuration(TimeSpan t) => t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min {t.Seconds} s" : $"{Math.Max(1, t.Seconds)} s";
 }
+

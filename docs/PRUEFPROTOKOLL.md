@@ -137,3 +137,10 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Build grün, 201/201 Tests, Smoke bestanden: 200 Varianten (5 Designs × Dark/Light × 2 Skins × 2 Visualisierungen × 5 Zustände) offscreen gerendert und auf Inhalt geprüft; Größen Kapsel 184/230/299 px (Klein/Mittel/Groß).
 - Basis: Overlay-Fenster und Wellenform der alten App (nie Fokus stehlen, klickdurchlässig, gespiegelte Wellenform), erweitert.
 - Nicht getestet (nur am echten Bildschirm prüfbar): STRG+Ziehen, Knöpfe mit STRG, Position pro Monitor, DPI-Wechsel, Sichtbarkeit über Spielen.
+
+## Phase F – Hauptoberfläche, Phase G – Branding (Kurzprüfung)
+
+- Build grün (0 Warnungen), 207/207 Tests, Smoke bestanden: alle 9 Seiten (Übersicht, Aufnahmen, Notizen, Wörterbuch, Textbausteine, Statistik, KI-Modelle, Overlay-Studio, Einstellungen) mit Beispieldaten in Dark und Light gerendert; Markendateien erzeugt (SVG, PNG 16–1024, ICO mit 8 Größen).
+- Echter App-Start mit eigenem Datenordner: Fenster, Tray, Hook, Hardware- und Backend-Erkennung ohne Fehler im Protokoll.
+- Übernommen aus der alten App: Tray-Symbol (NotifyIcon, Statuspunkt, Menüfarben), CheckBox-Schalter, Slider, ScrollBar. Nicht übernommen: Update-Prüfung über GitHub.
+- Nicht getestet (nur von Hand prüfbar): Klicks durch alle Seiten, Hotkey-Editor, Tray-Menü, Autostart, Audio-Wiedergabe, Export-Dialoge.

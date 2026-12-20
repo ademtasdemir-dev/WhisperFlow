@@ -1,0 +1,83 @@
+<UserControl x:Class="WhisperFlow.App.Views.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource Font.Ui}" FontSize="14"
+             Foreground="{DynamicResource Brush.TextPrimary}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="StatusRowTemplate">
+            <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Text.Label}" Text="{Binding Label}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="Body" Margin="36,28,36,32" MaxWidth="1040">
+            <TextBlock Style="{StaticResource Text.PageTitle}" Text="Übersicht" />
+            <TextBlock Style="{StaticResource Text.Label}" Margin="0,0,0,20" TextWrapping="Wrap" Text="Diktieren mit der Taste – der Text landet im aktiven Fenster. Hier sehen Sie den Zustand und das letzte Ergebnis." />
+                <!-- Warnungen (z. B. andere Diktier-App mit gleicher Taste) -->
+                <Border x:Name="WarningBanner" Visibility="Collapsed" Margin="0,0,0,16" Padding="14,10" CornerRadius="8"
+                        Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Warning}" BorderThickness="1">
+                    <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextPrimary}" />
+                </Border>
+
+                <!-- Diktat -->
+                <Border x:Name="DictationCard" Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="Diktat" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse x:Name="StateDot" Width="12" Height="12" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="DictationStateText" Margin="10,0,0,0" FontSize="18" FontWeight="SemiBold" Text="Bereit" VerticalAlignment="Center" />
+                            <TextBlock x:Name="DictationTimeText" Margin="12,0,0,0" Style="{StaticResource Text.Label}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ItemsControl x:Name="HotkeyRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="Mikrofon" VerticalAlignment="Center" />
+                            <ComboBox x:Name="MicrophoneBox" Grid.Column="1" MaxWidth="460" HorizontalAlignment="Left" MinWidth="320"
+                                      DisplayMemberPath="Name" SelectionChanged="OnMicrophoneChanged" AutomationProperties.Name="Mikrofon" />
+                            <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="Sprache" VerticalAlignment="Center" Margin="0,10,0,0" />
+                            <Border Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Margin="0,10,0,0" Background="{DynamicResource Brush.Surface}"
+                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="7" Padding="3">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="LangDe" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Deutsch" Tag="de" Checked="OnLanguageChecked" />
+                                    <RadioButton x:Name="LangTr" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Türkisch" Tag="tr" Checked="OnLanguageChecked" />
+                                    <RadioButton x:Name="LangEn" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Englisch" Tag="en" Checked="OnLanguageChecked" />
+                                    <RadioButton x:Name="LangAuto" Style="{StaticResource RadioButton.Segment}" GroupName="Lang" Content="Automatisch" Tag="auto" Checked="OnLanguageChecked" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Row="2" Style="{StaticResource Text.Label}" Text="Einfügen" VerticalAlignment="Center" Margin="0,10,0,0" />
+                            <Border Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Margin="0,10,0,0" Background="{DynamicResource Brush.Surface}"
+                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="7" Padding="3">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="InsertPaste" Style="{StaticResource RadioButton.Segment}" GroupName="Insert" Content="Über Zwischenablage" Checked="OnInsertChecked" />
+                                    <RadioButton x:Name="InsertType" Style="{StaticResource RadioButton.Segment}" GroupName="Insert" Content="Direkt tippen" Checked="OnInsertChecked" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock Style="{StaticResource Text.Label}" Text="Letztes Diktat" Margin="0,16,0,4" />
+                        <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="6" Padding="12,10">
+                            <TextBlock x:Name="LastResultText" TextWrapping="Wrap" Text="Noch kein Diktat in dieser Sitzung." />
+                        </Border>
+                        <TextBlock x:Name="LastResultInfo" Style="{StaticResource Text.Label}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button x:Name="ToggleDictationButton" Style="{StaticResource Button.Primary}" Content="Diktat starten" Click="OnToggleDictation" Margin="0,0,10,0" />
+                            <Button Content="Letztes Diktat kopieren" Click="OnCopyLast" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

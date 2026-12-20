@@ -40,6 +40,16 @@ public partial class App : Application
             return;
         }
 
+        var brand = e.Args.FirstOrDefault(a => a.StartsWith("--export-brand=", StringComparison.OrdinalIgnoreCase));
+        if (brand is not null)
+        {
+            // Markendateien (SVG, PNG, ICO) erzeugen – für docs/branding und das Programmsymbol.
+            foreach (var file in Branding.ExportAll(Path.GetFullPath(brand["--export-brand=".Length..].Trim('"')))) Console.Out.WriteLine(file);
+            Console.Out.Flush();
+            Shutdown(0);
+            return;
+        }
+
         IsSmokeTest = e.Args.Any(a => string.Equals(a, "--smoke-test", StringComparison.OrdinalIgnoreCase));
         var selfTestInput = e.Args.Any(a => string.Equals(a, "--selftest-input", StringComparison.OrdinalIgnoreCase));
 
@@ -101,20 +111,66 @@ public partial class App : Application
         Services.Runtime = new Runtime.DictationRuntime(Services);
         Services.Runtime.Start();
 
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var window = new MainWindow();
         MainWindow = window;
-        window.Closed += (_, _) => Shutdown(0);
-        window.Show();
+        window.Closing += (_, args) =>
+        {
+            // Schließen = in den Infobereich, solange nicht „Beenden“ gewählt wurde
+            if (!_exiting && Services.Settings.Current.General.CloseToTray)
+            {
+                args.Cancel = true;
+                window.Hide();
+                if (!_trayHintShown)
+                {
+                    _trayHintShown = true;
+                    Tray?.ShowBalloon("WhisperFlow läuft weiter", "Diktieren mit der Taste geht weiter. Öffnen oder Beenden über das Symbol im Infobereich.");
+                }
+            }
+        };
+        window.Closed += (_, _) => ExitApp();
 
         Overlay = new Overlay.OverlayWindow(Services, Services.Runtime.Dictation);
-        Overlay.ErrorClicked += (_, _) => { window.Show(); window.WindowState = WindowState.Normal; window.Activate(); };
+        Overlay.ErrorClicked += (_, _) => ShowMainWindow();
+        Tray = new TrayIcon(Services);
+        Tray.OpenRequested += (_, _) => ShowMainWindow();
+        Tray.ExitRequested += (_, _) => ExitApp();
+
+        // Autostart-Eintrag an die Einstellung angleichen (z. B. nach Verschieben des Programms)
+        if (Services.Settings.Current.General.StartWithWindows) Autostart.Apply(true, _log!);
+
+        var startHidden = e.Args.Any(a => string.Equals(a, Autostart.MinimizedArgument, StringComparison.OrdinalIgnoreCase))
+                          || (Services.Settings.Current.General.StartMinimizedToTray && Services.Runtime.Store.IsInstalled(Services.Settings.Current.Models.SelectedModelId));
+        if (!startHidden) window.Show();
     }
 
     internal Overlay.OverlayWindow? Overlay { get; private set; }
 
+    internal TrayIcon? Tray { get; private set; }
+
+    private bool _exiting;
+    private bool _trayHintShown;
+
+    public void ShowMainWindow()
+    {
+        if (MainWindow is not { } w) return;
+        w.Show();
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+        w.Activate();
+    }
+
+    public void ExitApp()
+    {
+        if (_exiting) return;
+        _exiting = true;
+        MainWindow?.Close();
+        Shutdown(0);
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         Overlay?.Close();
+        Tray?.Dispose();
         try
         {
             Services?.Themes.StopWatchingSystem();
@@ -172,12 +228,7 @@ public partial class App : Application
         _activateWait = ThreadPool.RegisterWaitForSingleObject(_activateEvent, (_, _) =>
             Dispatcher.BeginInvoke(() =>
             {
-                if (MainWindow is { } w)
-                {
-                    if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
-                    w.Show();
-                    w.Activate();
-                }
+                ShowMainWindow();
             }), null, Timeout.Infinite, executeOnlyOnce: false);
         return true;
     }
