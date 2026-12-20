@@ -63,10 +63,14 @@ public sealed class LocalHttpServer : IDisposable
             var reader = new StreamReader(stream, Encoding.ASCII, false, 1024, leaveOpen: true);
             string? range = null;
             string? line;
+            var bodyLength = 0;
             while (!string.IsNullOrEmpty(line = await reader.ReadLineAsync()))
             {
                 if (line.StartsWith("Range:", StringComparison.OrdinalIgnoreCase)) range = line[6..].Trim();
+                if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)) bodyLength = int.Parse(line[15..].Trim());
             }
+
+            if (bodyLength > 0) await reader.ReadBlockAsync(new char[bodyLength], 0, bodyLength); // POST-Inhalt lesen
 
             lock (RangeHeaders) RangeHeaders.Add(range);
             long from = 0;

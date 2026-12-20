@@ -143,8 +143,12 @@ public sealed class HistorySettings
 public sealed class CorrectionSettings
 {
     public bool RulesEnabled { get; set; } = true;
+    public bool AddFinalPeriod { get; set; } = true;
     public bool LlmEnabled { get; set; }
     public string LlmModelId { get; set; } = string.Empty;
+    /// <summary>OpenAI-kompatibler Endpunkt eines lokal laufenden Servers (nur localhost erlaubt). Standard: Ollama.</summary>
+    public string LlmEndpoint { get; set; } = "http://127.0.0.1:11434/v1/chat/completions";
+    public int LlmTimeoutSeconds { get; set; } = 15;
 }
 
 public sealed class SnippetSettings

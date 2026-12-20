@@ -1,7 +1,7 @@
 # WhisperFlow – Aktueller Stand
 
 > Wird laufend fortgeschrieben, damit eine neue Sitzung nahtlos weitermachen kann.
-> Letzte Aktualisierung: 2026-12-20, Phase C abgeschlossen (Kurzprüfung), Phase D beginnt.
+> Letzte Aktualisierung: 2026-12-20, Phase D abgeschlossen, Phase E (Overlay) beginnt.
 
 ## Arbeitsmodus (Nutzerentscheid 2026-12-20): „Tempo vor Gründlichkeit“
 
@@ -18,7 +18,7 @@
 | A | Anforderungen, Referenzanalyse, Technik, Bauplan | fertig |
 | B | Grundgerüst (Core, App-Shell, Themes, Einstellungen, DB, Tests) | fertig |
 | C | Diktier-Kern: Hardware, Modelle/Download, Whisper, Audio mit Pause, Hotkeys, Zwischenablage, Diktat-Ablauf, Diagnose | **fertig** (172 Tests, Smoke, Selbsttest Eingabe, e2e). Diagnose: `DIAGNOSE_SCHREIBWEISE.md` |
-| D | Korrektur (Regeln, Wörterbuch, optional lokales LLM über localhost-Server mit Prüfregel) | als Nächstes |
+| D | Korrektur: `Core/Correction` (RuleCorrector, ContentGuard, DictionaryApplier, LlmCorrector, TextCorrector), `Data/DictionaryRepository` | **fertig** |
 | E | Overlay (5 Designs × Dark/Light, 2 Skins, 2 Visualisierungen, STRG-Ziehen, Position) | offen |
 | F | Hauptoberfläche (Übersicht, Aufnahmen, Notizen, Wörterbuch, Textbausteine, Statistik, KI-Modelle, Overlay-Studio, Einstellungen, untere Leiste, Tray) | offen |
 | G | Branding (Logo/Icons SVG, PNG, ICO) | offen |
@@ -42,7 +42,7 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 
 ## Offen / nächste Schritte
 
-1. Phase D: Korrektur-Stufe.
+1. Phase E: Overlay (Basis: altes RecordingOverlayWindow/WaveformControl aus _reference kopieren, „Sohbet“ entfernen).
 2. Danach E, F, G, H wie oben.
 
 ## Hinweise

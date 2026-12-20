@@ -43,6 +43,10 @@ public sealed class DictationRuntime : IDisposable
         _http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"WhisperFlow/{AppInfo.Version}");
         Downloader = new ModelDownloader(_http, services.Log);
+        Dictionary = new DictionaryRepository(services.Database);
+        Corrector = new Core.Correction.TextCorrector(() => _services.Settings.Current, () => Dictionary.All(),
+            new Core.Correction.LlmCorrector(_http, services.Log), services.Log);
+        Dictation.Corrector = Corrector;
 
         Dictation.StatusChanged += (_, s) => Sounds.OnStatus(s, _services.Settings.Current.General.PlayFeedbackSounds);
         Dictation.Completed += (_, o) => Sounds.OnOutcome(o, _services.Settings.Current.General.PlayFeedbackSounds);
@@ -56,6 +60,8 @@ public sealed class DictationRuntime : IDisposable
     public TextInserter Inserter { get; }
     public DictationController Dictation { get; }
     public ModelDownloader Downloader { get; }
+    public DictionaryRepository Dictionary { get; }
+    public Core.Correction.TextCorrector Corrector { get; }
     public FeedbackSounds Sounds { get; } = new();
     private DictationStore DictationStorePurge { get; }
 

@@ -35,10 +35,11 @@ public interface ITextOutput
     Task<InsertOutcome> InsertAsync(string text, OutputSettings settings, CancellationToken ct);
 }
 
-/// <summary>Korrektur (Phase D). Gibt null zurück, wenn nicht korrigiert wurde.</summary>
+/// <summary>Nachbearbeitung. <paramref name="fullCorrection"/> = Korrekturmodus; sonst nur Wörterbuch.
+/// Gibt null zurück, wenn nichts geändert wurde.</summary>
 public interface ITextCorrector
 {
-    Task<string?> CorrectAsync(string rawText, string language, CancellationToken ct);
+    Task<string?> CorrectAsync(string rawText, string language, bool fullCorrection, CancellationToken ct);
 }
 
 public interface IDictationStore
@@ -89,6 +90,9 @@ public sealed class DictationController : IDisposable
     }
 
     public ITextCorrector? Corrector { get; set; }
+
+    /// <summary>Dauer der letzten Nachbearbeitung in ms.</summary>
+    public long CorrectionMs { get; private set; }
 
     public DictationState State { get; private set; } = DictationState.Idle;
 
@@ -331,9 +335,21 @@ public sealed class DictationController : IDisposable
             }
 
             string? corrected = null;
-            if (target == DictationTarget.InsertWithCorrection && Corrector is { } corrector)
+            if (Corrector is { } corrector)
             {
-                corrected = await corrector.CorrectAsync(raw, result.Language, cts.Token).ConfigureAwait(false);
+                var full = target == DictationTarget.InsertWithCorrection;
+                var language = settings.Dictation.Language == "auto" ? result.Language : settings.Dictation.Language;
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                try
+                {
+                    corrected = await corrector.CorrectAsync(raw, language, full, cts.Token).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _log.Error(Category, "Korrektur fehlgeschlagen, Rohtext wird verwendet.", ex);
+                }
+
+                CorrectionMs = watch.ElapsedMilliseconds;
             }
 
             var final = corrected ?? raw;

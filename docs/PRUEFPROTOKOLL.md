@@ -125,3 +125,9 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Gefundener Fehler: `.gitignore`-Regel `models/` schloss unter Windows `src/WhisperFlow.Core/Models/` aus – behoben (`/models/`).
 - Zwei volle Prüfdurchgänge auf Wunsch des Nutzers entfallen (Plan „Tempo vor Gründlichkeit“).
 - Nicht getestet (nur durch dich): echtes Mikrofon, globale Hotkeys in anderen Programmen, Einfügen in Teams/Word/Browser, Spiele.
+
+## Phase D – Korrektur (Kurzprüfung)
+
+- Build grün, 196/196 Tests, Smoke bestanden.
+- Regeln (Satzanfänge, Leerzeichen, Schlusspunkt, englisches „I“, türkisches „İ“), Wörterbuch (Ersetzungen in Reihenfolge, Fachbegriffe, Sprache, Import/Export), optionales LLM über lokalen OpenAI-kompatiblen Server (nur localhost) mit Prüfregel `ContentGuard` (verwirft Umstellen, Ersetzen, Übersetzen, Ergänzen).
+- Nicht echt getestet: LLM mit einem echten lokalen Server (kein Server/Modell installiert; getestet mit lokalem Testserver).
