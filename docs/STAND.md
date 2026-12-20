@@ -1,7 +1,7 @@
 # WhisperFlow – Aktueller Stand
 
 > Wird laufend fortgeschrieben, damit eine neue Sitzung nahtlos weitermachen kann.
-> Letzte Aktualisierung: 2026-12-20, Phase F und G abgeschlossen, Phase H (Release, Installer, README) beginnt.
+> Letzte Aktualisierung: 2026-12-20, Alle Phasen A–H abgeschlossen (Version 1.0.0). Offen sind nur die Handtests des Nutzers.
 
 ## Arbeitsmodus (Nutzerentscheid 2026-12-20): „Tempo vor Gründlichkeit“
 
@@ -22,7 +22,7 @@
 | E | Overlay: `Core/Overlay/OverlayLayout.cs` (Maße, Position, Pegelpuffer), `App/Overlay/` (OverlayWindow, OverlayVisual, OverlayPalette); in `App.xaml.cs` erzeugt | **fertig** |
 | F | Hauptoberfläche: `App/Views/*Page*` (9 Seiten), `ShellView` (Navigation, untere Leiste), `TrayIcon.cs`, `Autostart.cs`; Daten: `Core/Data/Repositories.cs`, `Export.cs` | **fertig** |
 | G | Branding: `App/Branding.cs` (eine Vektorquelle), `docs/branding/` (SVG, PNG, ICO), `App/Assets/app.ico`; neu erzeugen: `WhisperFlow.exe --export-brand=<Ordner>` | **fertig** |
-| H | Release-Build, Installer, README | offen |
+| H | Release-Build, Installer (`installer/WhisperFlow.iss`, `Build.ps1 -Task Installer` → `.local\installer`), README | **fertig** |
 
 ## Wichtige Bausteine (Phase C)
 
@@ -42,8 +42,8 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 
 ## Offen / nächste Schritte
 
-1. Phase H: Release-Build, Inno-Setup-Installer (Basis: installer/Sohbet.iss aus _reference kopieren, angepasst), Test nur in Testordner, Deinstallation, README.
-2. Danach E, F, G, H wie oben.
+1. Handtests durch den Nutzer (siehe Abschlussbericht): Mikrofon, Hotkeys in Teams/Word/Browser, Overlay (STRG+Ziehen, Monitore), Spiele, Installer mit Oberfläche.
+2. Danach Fehler aus den Handtests beheben.
 
 ## Nutzer-Zusatz (2026-12-20)
 

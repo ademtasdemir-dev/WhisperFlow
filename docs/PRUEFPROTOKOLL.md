@@ -144,3 +144,11 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Echter App-Start mit eigenem Datenordner: Fenster, Tray, Hook, Hardware- und Backend-Erkennung ohne Fehler im Protokoll.
 - Übernommen aus der alten App: Tray-Symbol (NotifyIcon, Statuspunkt, Menüfarben), CheckBox-Schalter, Slider, ScrollBar. Nicht übernommen: Update-Prüfung über GitHub.
 - Nicht getestet (nur von Hand prüfbar): Klicks durch alle Seiten, Hotkey-Editor, Tray-Menü, Autostart, Audio-Wiedergabe, Export-Dialoge.
+
+## Phase H – Release und Installer (Kurzprüfung)
+
+- `Build.ps1 -Task All -Configuration Release`: Clean, Build 0 Warnungen/0 Fehler, 207/207 Tests, Smoke bestanden.
+- Publish eigenständig (win-x64, inkl. .NET): 237 MB; Installer `WhisperFlow-Setup-1.0.0.exe`: 59 MB (Inno Setup 6, Grundlage: Installer-Skript der alten App).
+- Installationstest nur im Testordner `.local\installtest` (still, pro Nutzer, ohne Verknüpfungen): Exit 0, 294 Dateien; Smoke-Test der installierten App bestanden (Vulkan im Kindprozess ok).
+- Deinstallation still: Exit 0; danach kein Programmordner, kein Uninstall-Eintrag, kein Autostart-Wert, kein `%LocalAppData%\WhisperFlow`; Testordner gelöscht.
+- Nicht getestet: Installer mit Oberfläche (Assistent, Rückfrage „Daten löschen“), Installation für alle Nutzer, Update über eine ältere Version.

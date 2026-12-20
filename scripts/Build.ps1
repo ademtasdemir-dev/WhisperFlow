@@ -7,7 +7,7 @@
   pwsh scripts\Build.ps1 -Task Test -Configuration Release
 #>
 param(
-    [ValidateSet('Restore', 'Build', 'Test', 'Smoke', 'Clean', 'All')]
+    [ValidateSet('Restore', 'Build', 'Test', 'Smoke', 'Clean', 'All', 'Publish', 'Installer')]
     [string]$Task = 'All',
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release'
@@ -64,7 +64,34 @@ function Invoke-Smoke {
     Get-Content (Join-Path $dataDir 'smoke-result.txt')
 }
 
+function Invoke-Publish {
+    # Eigenständiges Paket (inkl. .NET-Laufzeit), nur Windows x64
+    $out = Join-Path $Local 'publish\win-x64'
+    if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+    Invoke-Dotnet publish (Join-Path $Root 'src\WhisperFlow.App\WhisperFlow.App.csproj') -c Release -r win-x64 --self-contained true `
+        '-p:DebugType=none' '-p:DebugSymbols=false' -o $out
+    foreach ($unused in @('runtimes\vulkan\linux-x64', 'runtimes\linux-x64', 'runtimes\win-arm64', 'runtimes\win-x86', 'runtimes\osx-x64', 'runtimes\osx-arm64')) {
+        $p = Join-Path $out $unused
+        if (Test-Path $p) { Remove-Item $p -Recurse -Force }
+    }
+    $size = (Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+    Write-Host ("==> Publish fertig: {0} ({1:N0} MB)" -f $out, $size) -ForegroundColor Green
+}
+
+function Invoke-Installer {
+    $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) nicht gefunden.' }
+    [xml]$props = Get-Content (Join-Path $Root 'Directory.Build.props')
+    $version = ($props.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+    & $iscc "/DMyAppVersion=$version" (Join-Path $Root 'installer\WhisperFlow.iss')
+    if ($LASTEXITCODE -ne 0) { throw 'Inno Setup fehlgeschlagen.' }
+    Write-Host "==> Installer: $(Join-Path $Local "installer\WhisperFlow-Setup-$version.exe")" -ForegroundColor Green
+}
+
 switch ($Task) {
+    'Publish'   { Invoke-Publish }
+    'Installer' { Invoke-Publish; Invoke-Installer }
     'Restore' { Invoke-Dotnet restore $Solution }
     'Build'   { Invoke-Dotnet build $Solution -c $Configuration }
     'Test'    { Invoke-Dotnet test $Solution -c $Configuration --logger 'console;verbosity=normal' }
