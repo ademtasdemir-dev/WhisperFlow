@@ -115,3 +115,13 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
    - Nach Neustart bleibt die Wahl erhalten.
    - Mit „Wie Windows“ folgt die App dem Windows-Farbmodus (Einstellungen → Personalisierung → Farben).
    - „Datenordner öffnen“ öffnet den Explorer im Ordner `.local\manuell`.
+
+## Phase C – Diktier-Kern (2026-12-20, Kurzprüfung)
+
+- Build Debug und Release: 0 Warnungen, 0 Fehler. Tests: 172/172 bestanden. Smoke-Test bestanden (inkl. Hardware-Erkennung, Backend-Probe im Kindprozess: Vulkan ja, CPU ja).
+- Eingabe-Selbsttest (`--selftest-input`, eigenes Fenster): Einfügen per Strg+V, Unicode-Tippen, Zwischenablage byte-gleich wiederhergestellt – bestanden.
+- Downloads echt: tiny (Abbruch + Fortsetzen), large-v3-turbo; SHA-256 geprüft.
+- End-to-End mit synthetischer Sprache (Pause mitten im Diktat, Verlauf, VRAM): bestanden, Details in `DIAGNOSE_SCHREIBWEISE.md`.
+- Gefundener Fehler: `.gitignore`-Regel `models/` schloss unter Windows `src/WhisperFlow.Core/Models/` aus – behoben (`/models/`).
+- Zwei volle Prüfdurchgänge auf Wunsch des Nutzers entfallen (Plan „Tempo vor Gründlichkeit“).
+- Nicht getestet (nur durch dich): echtes Mikrofon, globale Hotkeys in anderen Programmen, Einfügen in Teams/Word/Browser, Spiele.

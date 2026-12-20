@@ -254,7 +254,8 @@ public class DictationControllerTests : IDisposable
         Assert.Equal(1, _kb.PasteCount);
         Assert.Equal("Hallo Welt. ", _clip.History.Single());
         Assert.Equal("vorher", _clip.GetText());
-        Assert.Equal(StylePrompts.German, _engine.LastOptions!.Prompt);
+        Assert.Equal(StylePrompts.German, _engine.LastOptions!.Prompt); // tiny = kleines Modell: Stil-Prompt (Messergebnis)
+        Assert.Equal("de", _engine.LastOptions.Language);
 
         var saved = new RecordingRepository(_db).Recent(5).Single();
         Assert.Equal("Hallo Welt.", saved.RawText);
@@ -387,6 +388,28 @@ public class DictationControllerTests : IDisposable
         _c.Dispose();
         _models.Dispose();
         _dir.Dispose();
+    }
+}
+
+public class DecodingPolicyTests
+{
+    [Theory]
+    [InlineData("large-v3-turbo", "de", false)]
+    [InlineData("large-v3", "de", false)]
+    [InlineData("large-v3-turbo-q5_0", "tr", false)]
+    [InlineData("tiny", "de", true)]
+    [InlineData("small", "en", true)]
+    [InlineData("small", "auto", false)]
+    public void Stilprompt_nur_fuer_kleine_Modelle_mit_fester_Sprache(string model, string lang, bool prompt)
+    {
+        var s = new AppSettings();
+        s.Models.SelectedModelId = model;
+        s.Dictation.Language = lang;
+        var o = DecodingPolicy.For(s);
+        Assert.Equal(prompt, o.Prompt is not null);
+        Assert.True(o.TemperatureFallback);
+        Assert.Equal(0, o.BeamSize);
+        Assert.Equal(lang, o.Language);
     }
 }
 
