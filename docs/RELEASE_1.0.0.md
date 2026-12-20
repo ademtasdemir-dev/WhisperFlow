@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | Datei | `WhisperFlow-Setup-1.0.0.exe` (lokal unter `.local\installer\`, nicht im Repository) |
-| Größe | 62.000.661 Bytes (≈ 59 MB) |
-| SHA-256 | `350C3CB02D3CDBA62EAAA4EEE2CA3BDB0AF7CE996ED214D2247D711FA8CFF9D6` |
-| Quellstand | Neu gebaut nach Nachtrag „Mikrofon-Auswahl in den Einstellungen“ (ersetzt die erste Setup-Datei mit SHA-256 76FE12A0…B5DA) |
+| Größe | 62.003.860 Bytes (≈ 59 MB) |
+| SHA-256 | `382FBDC0CF32ECCA8616B2C4BDE5A2177BC41F8E86D524FA02A7E92AB97806B9` |
+| Quellstand | Neu gebaut nach Nachtrag „Töne einstellbar, ungefragte Hinweise aus“ (ersetzt frühere Setup-Dateien 76FE12A0…B5DA und 350C3CB0…F9D6) |
 
 Prüfen: `Get-FileHash WhisperFlow-Setup-1.0.0.exe -Algorithm SHA256`
 
@@ -19,6 +19,8 @@ Prüfen: `Get-FileHash WhisperFlow-Setup-1.0.0.exe -Algorithm SHA256`
 - Globale Tasten (änderbar): F9 Start/Stopp oder Push-to-Talk, Umschalt+F9 echte Pause (Audio bleibt erhalten), Esc Abbruch (nur während eines Diktats), Strg+F9 Diktat mit Korrektur, Strg+Umschalt+N Schnellnotiz.
 - Modi Schnell und Korrektur (Regeln für Groß-/Kleinschreibung und Zeichensetzung, optional lokales Sprachmodell mit Prüfregel gegen Inhaltsänderungen). Rohtext bleibt immer gespeichert. Wörterbuch in beiden Modi.
 - Mikrofon-Auswahl in *Einstellungen → Diktat* (alle Eingabegeräte, Standard = Windows-Standardmikrofon) mit Pegeltest.
+- Töne einstellbar (Einstellungen → Allgemein): pro Ereignis Start, Pause/Fortsetzen, Ende, Fehler, Abbruch an/aus, Auswahl Sanft/Doppelton/Glocke/Klick oder eigene WAV-Datei, Probehören, Lautstärke (Standard 30 %, Abbruch-Ton aus).
+- Keine ungefragten Hinweise: Hinweis beim Schließen, Windows-Benachrichtigung bei Fehlern und Overlay-Fehler bei ausgeschaltetem Overlay sind Einstellungen, standardmäßig aus.
 - Modellverwaltung: entladen nie / nach Leerlauf / nach jedem Diktat, manuell laden/entladen, Grafikspeicher-Anzeige.
 - Einfügen über die Zwischenablage mit Wiederherstellung des vorherigen Inhalts (nie stilles Leeren) oder direktes Tippen.
 - Overlay: 5 Designs, Hell/Dunkel, Skins WhisperFlow-Grün und Klassik Blau-Orange, Wellenform oder sprechender Kopf, 3 Größen, Deckkraft, Logo ausblendbar, Strg+Ziehen, Position pro Monitor.
@@ -34,6 +36,7 @@ Prüfen: `Get-FileHash WhisperFlow-Setup-1.0.0.exe -Algorithm SHA256`
 ## Nicht getestet
 
 - Echtes Mikrofon und echte Stimme im Alltag, auch der Pegeltest in den Einstellungen.
+- Töne hörbar prüfen (Probehören, Lautstärke, eigene WAV-Datei); automatisch geprüft sind nur Erzeugung und Spitzenpegel.
 - Hotkeys und Einfügen in Teams, Word, Browser und anderen Programmen.
 - Overlay am echten Bildschirm: Strg+Ziehen, Knöpfe, mehrere Monitore, DPI-Wechsel.
 - Spiele (z. B. Call of Duty).

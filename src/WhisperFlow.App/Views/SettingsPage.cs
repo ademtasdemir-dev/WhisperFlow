@@ -36,7 +36,8 @@ public sealed class SettingsPage : UserControl, IRefreshablePage
             }),
             Ui.Switch("Beim Start nur im Infobereich (Tray) starten", s.General.StartMinimizedToTray, v => Update(x => x.General.StartMinimizedToTray = v)),
             Ui.Switch("Fenster schließen = in den Infobereich (WhisperFlow läuft weiter)", s.General.CloseToTray, v => Update(x => x.General.CloseToTray = v)),
-            Ui.Switch("Töne bei Start, Pause und Ende eines Diktats", s.General.PlayFeedbackSounds, v => Update(x => x.General.PlayFeedbackSounds = v)),
+            Ui.Switch("Töne bei Diktat-Ereignissen (Einzelheiten unten)", s.General.PlayFeedbackSounds, v => Update(x => x.General.PlayFeedbackSounds = v)),
+            new SoundSettingsPanel(services),
             Ui.Switch("Hinweis beim Schließen mit X anzeigen", s.General.ShowTrayHintOnClose, v => Update(x => x.General.ShowTrayHintOnClose = v)),
             Ui.Switch("Windows-Benachrichtigung bei Diktatfehlern", s.General.ShowErrorNotifications, v => Update(x => x.General.ShowErrorNotifications = v)),
             Ui.Switch("Fehler im Overlay zeigen, auch wenn das Overlay aus ist", s.Overlay.ShowErrorsWhenDisabled, v => Update(x => x.Overlay.ShowErrorsWhenDisabled = v))));

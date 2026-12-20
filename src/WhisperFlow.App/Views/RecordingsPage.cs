@@ -120,10 +120,10 @@ public sealed class RecordingsPage : UserControl, IRefreshablePage
             _library.SetFavorite(r.Id, !r.Favorite);
             Reload();
         }));
-        buttons.Children.Add(Ui.Button("Als Notiz speichern", (_, _) =>
+        buttons.Children.Add(Ui.Button("Als Notiz speichern", (s, _) =>
         {
             new NoteRepository(_services.Database).Add(string.IsNullOrWhiteSpace(title.Text) ? $"Diktat vom {r.CreatedUtc.ToLocalTime():dd.MM.yyyy HH:mm}" : title.Text, text.Text, r.Id);
-            MessageBox.Show(Window.GetWindow(this), "Als Notiz gespeichert.", "WhisperFlow");
+            if (s is Button b) { b.Content = "✓ Als Notiz gespeichert"; b.IsEnabled = false; }
         }));
         var audioPath = r.AudioFile is { Length: > 0 } f ? Path.Combine(_services.Paths.AudioDirectory, f) : null;
         if (audioPath is not null && File.Exists(audioPath))

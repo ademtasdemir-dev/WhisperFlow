@@ -159,3 +159,10 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Behoben: `Views/MicrophonePicker.cs` in *Einstellungen → Diktat*: alle aktiven Eingabegeräte mit Namen, erster Eintrag „Windows-Standardmikrofon“ (Standard), „Pegel testen“ mit Pegelbalken (max. 20 s, nicht während eines Diktats), „Liste aktualisieren“; Hinweis, wenn das gespeicherte Gerät fehlt. Die Übersicht lädt die Liste beim Öffnen neu.
 - Geprüft: Release-Build 0 Warnungen, 207/207 Tests, Smoke bestanden inkl. neuer Prüfung „Mikrofon-Auswahl“ (6 Einträge, Namen, Standard zuerst). Installer neu gebaut.
 - Nicht getestet: Pegeltest mit echtem Mikrofon (würde Live-Audio öffnen – bitte selbst prüfen).
+
+## Nachtrag 1.0.0 – Töne einstellbar, ungefragte Hinweise aus
+
+- Umgesetzt: `SoundSettings` pro Ereignis (an/aus, Sanft/Doppelton/Glocke/Klick/eigene WAV), Lautstärke (Standard 30 %), Probehören; `SoundSettingsPanel` in Einstellungen → Allgemein. Töne leiser als vorher (Spitzenpegel ≤ 0,25 vor Lautstärkeregler, vorher 0,12 × 100 % ohne Regler).
+- Ungefragt gefunden und standardmäßig AUS: Hinweisblase beim Schließen mit X, Windows-Benachrichtigung bei Diktatfehlern, Overlay-Fehler bei ausgeschaltetem Overlay, Abbruch-Ton. Meldungsfenster „Als Notiz gespeichert“ ersetzt durch Text im Knopf.
+- Fehler beim Bau (behoben): fehlende `System.IO`-Einbindung; `AudioFileReader` nicht verfügbar → `WaveFileReader`; offene WAV-Datei wird jetzt geschlossen.
+- Geprüft: Release-Build 0 Warnungen, 207/207 Tests, Smoke bestanden inkl. neuer Prüfung „Töne“ (20 Klänge, Standardwerte). Nicht getestet: hörbare Wiedergabe.

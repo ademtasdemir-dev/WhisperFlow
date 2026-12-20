@@ -54,8 +54,8 @@ public sealed class DictationRuntime : IDisposable
             });
         Dictation.Corrector = Corrector;
 
-        Dictation.StatusChanged += (_, s) => Sounds.OnStatus(s, _services.Settings.Current.General.PlayFeedbackSounds);
-        Dictation.Completed += (_, o) => Sounds.OnOutcome(o, _services.Settings.Current.General.PlayFeedbackSounds);
+        Dictation.StatusChanged += (_, s) => Sounds.OnStatus(s, _services.Settings.Current.General);
+        Dictation.Completed += (_, o) => Sounds.OnOutcome(o, _services.Settings.Current.General);
         services.Settings.Changed += OnSettingsChanged;
         DictationStorePurge = dictationStore;
     }

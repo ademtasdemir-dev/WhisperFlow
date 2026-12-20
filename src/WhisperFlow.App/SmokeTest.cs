@@ -189,6 +189,24 @@ internal static class SmokeTest
             return $"{names.Count} Einträge: {string.Join(" | ", names)}";
         });
 
+        Check("Töne: Einstellungen leise, Abbruch aus, alle Klänge erzeugbar", () =>
+        {
+            var d = new SoundSettings();
+            if (d.Volume > 0.35 || d.Cancel.Enabled || !d.Start.Enabled) throw new InvalidOperationException("Standardwerte falsch");
+            var g = new GeneralSettings();
+            if (g.ShowTrayHintOnClose || g.ShowErrorNotifications || new OverlaySettings().ShowErrorsWhenDisabled) throw new InvalidOperationException("ungefragte Hinweise nicht aus");
+            var n = 0;
+            foreach (var c in new[] { SoundChoice.Soft, SoundChoice.DoubleTone, SoundChoice.Chime, SoundChoice.Click })
+                foreach (var e in Enum.GetValues<SoundEvent>())
+                {
+                    var smp = WhisperFlow.App.Runtime.FeedbackSounds.Synthesize(c, e, false, out _);
+                    if (smp.Length == 0 || smp.Max(Math.Abs) > 0.25f) throw new InvalidOperationException($"{c}/{e} zu laut oder leer");
+                    n++;
+                }
+            var panel = new SoundSettingsPanel(services);
+            return $"{n} Klänge, Spitzenpegel ≤ 0,25, Bedienfeld mit {panel.EventRows} Ereignissen";
+        });
+
         Check("Markendateien (SVG, PNG, ICO) erzeugen", () =>
         {
             var files = Branding.ExportAll(Path.Combine(outputDir, "branding"));
