@@ -166,3 +166,9 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Ungefragt gefunden und standardmäßig AUS: Hinweisblase beim Schließen mit X, Windows-Benachrichtigung bei Diktatfehlern, Overlay-Fehler bei ausgeschaltetem Overlay, Abbruch-Ton. Meldungsfenster „Als Notiz gespeichert“ ersetzt durch Text im Knopf.
 - Fehler beim Bau (behoben): fehlende `System.IO`-Einbindung; `AudioFileReader` nicht verfügbar → `WaveFileReader`; offene WAV-Datei wird jetzt geschlossen.
 - Geprüft: Release-Build 0 Warnungen, 207/207 Tests, Smoke bestanden inkl. neuer Prüfung „Töne“ (20 Klänge, Standardwerte). Nicht getestet: hörbare Wiedergabe.
+
+## Abnahme 1.0.0 (20.12.2026)
+
+- Vollständig in `docs/ABNAHME_1.0.0.md`. Release-Build 0 Warnungen, 212/212 Tests, Smoke bestanden; `scripts\Test-Release.ps1` (Installation im Testordner mit eigener Test-AppId, 14 Schritte) bestanden; Audio-Selbsttest der installierten App 12/12 Bereiche bestanden.
+- Behoben: Neustart direkt nach Absturz beendete sich still; eigene WAV-Datei nicht wechselbar; fehlende WAV-Datei ergab Stille; laufender Ton beim Beenden nicht gestoppt; Doppelton bei Pause/Fortsetzen gleich; alter Pegelwert beim neuen Pegeltest.
+- Installer: SHA-256 `4668BD8A2D15AE903927832785DF928A8BC64C57C1F2CC4978C38152BE8E9A94`.

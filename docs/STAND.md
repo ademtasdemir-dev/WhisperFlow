@@ -43,6 +43,7 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 ## Offen / nächste Schritte
 
 **Auftrag Töne/Hinweise (2026-12-20): erledigt** (siehe Prüfprotokoll, Nachtrag).
+**Abnahme 1.0.0 (2026-12-20): bestanden**, siehe `docs/ABNAHME_1.0.0.md`. Wiederholbar mit `scripts\Test-Release.ps1` (nutzt eigene Test-AppId, weil der Nutzer WhisperFlow unter `%LocalAppData%\Programs\WhisperFlow` installiert hat; bricht ab, wenn ein Autostart-Eintrag existiert). Audio-Selbsttest: `WhisperFlow.exe --selftest-audio --data-dir=…`.
 
 
 1. Handtests durch den Nutzer (siehe Abschlussbericht): Mikrofon, Hotkeys in Teams/Word/Browser, Overlay (STRG+Ziehen, Monitore), Spiele, Installer mit Oberfläche.
