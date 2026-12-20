@@ -1,0 +1,105 @@
+<UserControl x:Class="WhisperFlow.App.Views.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource Font.Ui}" FontSize="14"
+             Foreground="{DynamicResource Brush.TextPrimary}"
+             Background="{DynamicResource Brush.WindowBackground}"
+             UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <DataTemplate x:Key="StatusRowTemplate">
+            <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Text.Label}" Text="{Binding Label}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- VORLÄUFIGE Shell (Phase B). Die echten Bereiche entstehen in Phase F. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar}">
+            <DockPanel Margin="14,20,14,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,28">
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Brush.Accent}">
+                        <Path Data="M5,9 L8,21 L11,12 L14,21 L17,9" Stroke="{DynamicResource Brush.OnAccent}" StrokeThickness="2.4"
+                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Width="22" Height="30" Stretch="None" HorizontalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="WhisperFlow" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold"
+                               FontFamily="{StaticResource Font.Display}" Foreground="{DynamicResource Brush.SidebarText}" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Margin="6,12,0,0" FontSize="11" Foreground="{DynamicResource Brush.SidebarTextMuted}"
+                           Text="{Binding VersionText, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                <StackPanel>
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsChecked="True" Content="Systemstatus" />
+                    <TextBlock Margin="8,18,0,6" FontSize="11" Foreground="{DynamicResource Brush.SidebarTextMuted}"
+                               Text="FOLGT IN DEN NÄCHSTEN PHASEN" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Aufnahmen" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Notizen" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Wörterbuch" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Textbausteine" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Statistik" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="KI-Modelle" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Overlay-Studio" />
+                    <RadioButton Style="{StaticResource Nav.Item}" GroupName="Nav" IsEnabled="False" Content="Einstellungen" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Inhalt -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="36,28,36,32" MaxWidth="980" HorizontalAlignment="Stretch">
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Text.PageTitle}" Text="Systemstatus" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="1" CornerRadius="7" Padding="3" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="ThemeDark" Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
+                                         Content="Dunkel" Checked="OnThemeChecked" AutomationProperties.Name="Darstellung dunkel" />
+                            <RadioButton x:Name="ThemeLight" Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
+                                         Content="Hell" Checked="OnThemeChecked" AutomationProperties.Name="Darstellung hell" />
+                            <RadioButton x:Name="ThemeSystem" Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
+                                         Content="Wie Windows" Checked="OnThemeChecked" AutomationProperties.Name="Darstellung wie Windows" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <TextBlock Style="{StaticResource Text.Label}" Margin="0,0,0,22"
+                           Text="Vorläufige Ansicht des Grundgerüsts. Diktat, Overlay und die übrigen Bereiche folgen in den nächsten Bauphasen." />
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="Anwendung" />
+                        <ItemsControl x:Name="GeneralRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="Datenbank" />
+                        <ItemsControl x:Name="DatabaseRows" ItemTemplate="{DynamicResource StatusRowTemplate}" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource Button.Primary}" Content="Datenordner öffnen" Click="OnOpenDataFolder" Margin="0,0,10,0" />
+                    <Button Content="Aktualisieren" Click="OnRefresh" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

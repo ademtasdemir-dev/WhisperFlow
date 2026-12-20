@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>WhisperFlow – Startseite</title>
+<style>
+:root{--bg:#0b0f0d;--card:#121a16;--line:#1f5c34;--acc:#a3ff12;--tx:#e9efe9;--mut:#9fb0a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:34px;margin:0 0 4px}h1 span{color:var(--acc)}h2{margin:36px 0 12px;font-size:22px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.sub{color:var(--mut);margin:0 0 20px}a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0}
+ol li,ul li{margin:6px 0}code{background:#0a120e;border:1px solid #1d3a28;border-radius:6px;padding:1px 6px;color:#d6ffa1}
+table{width:100%;border-collapse:collapse}td{padding:8px 10px;border-bottom:1px solid #1a2a21;vertical-align:top}td:first-child{white-space:nowrap;width:300px}
+.warn{border-color:#7a5c12;background:#1a1608}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+figure{margin:0;background:var(--card);border:1px solid #1d3a28;border-radius:10px;overflow:hidden}
+figure img{width:100%;height:150px;object-fit:contain;background:#050807;display:block}
+figcaption{padding:8px 10px;font-size:13px;color:var(--mut)}figcaption b{color:var(--acc)}
+</style></head><body><main>
+<h1>Whisper<span>Flow</span> – Startseite</h1>
+<p class="sub">Arbeitsordner für Claude Code. Alles, was du zum Start brauchst, steht hier.</p>
+
+<h2>So startest du (4 Schritte)</h2>
+<div class="card"><ol>
+<li><b>Ordner ablegen:</b> Entpacke diese ZIP, z. B. nach <code>C:\Users\Adem\Desktop\WhisperFlow</code> (der Ordnername bleibt <code>WhisperFlow</code>).</li>
+<li><b>Altes Projekt dazu:</b> Lade <code>Sohbet</code> auf GitHub als ZIP (Code → Download ZIP), entpacke es und kopiere den Inhalt nach <code>_reference\Sohbet</code>. Anleitung: <a href="_reference/Sohbet/HIER_ZIP_ENTPACKEN.txt">HIER_ZIP_ENTPACKEN.txt</a>.</li>
+<li><b>Einrichten:</b> Doppelklick auf <code>tools\Einrichten.bat</code>. Das setzt <code>_reference</code> auf schreibgeschützt, legt ein lokales Git-Repository an (ohne Remote) und färbt die Ordner-Icons ein. Wenn du Schritt 2 später machst, führe es danach nochmal aus.</li>
+<li><b>Claude Code starten:</b> Im Ordner <code>WhisperFlow</code> ein Terminal öffnen, <b>ohne GitHub-Connector und ohne GitHub-Login</b>, am besten im Plan-Modus. Dann den Text aus <a href="STARTPROMPT.md">STARTPROMPT.md</a> als erste Nachricht einfügen. Die Regeln in <a href="CLAUDE.md">CLAUDE.md</a> lädt Claude Code automatisch.</li>
+</ol></div>
+<div class="card warn"><b>Wichtig:</b> Das alte Repository <code>ademtasdemir-dev/Sohbet</code> darf nie geändert werden. Gib Claude Code kein GitHub-Token und richte keinen Remote ein, bevor du ein neues Repository selbst angelegt hast. Die Einrichtungsskripte sind auf Windows noch nicht von mir getestet. Sie ändern nur Dateiattribute und legen Icons an.</div>
+
+<h2>Ordnerübersicht</h2>
+<div class="card"><table>
+<tr><td><a href="CLAUDE.md">CLAUDE.md</a></td><td>Projektregeln, Isolation, Arbeitsweise, Produktanforderungen (Claude Code liest sie automatisch)</td></tr>
+<tr><td><a href="STARTPROMPT.md">STARTPROMPT.md</a></td><td>Die erste Nachricht an Claude Code</td></tr>
+<tr><td><code>_input\01_Bilder</code></td><td>Referenzbilder: WhisPaste-Oberfläche, Overlays, Icons, aktuelle Sohbet-App (siehe unten)</td></tr>
+<tr><td><a href="_input/02_WhisperFlow_Kit/00_START_HERE/README.md">_input\02_WhisperFlow_Kit</a></td><td>Kit von ChatGPT: Masterprompt, Abnahmekriterien, Designsystem, Logo-/Overlay-/Zustands-SVGs (Startassets, noch nicht final)</td></tr>
+<tr><td><a href="_input/03_Chat_Export/chat-export-2026-12-20.md">_input\03_Chat_Export</a></td><td>Dein kompletter ChatGPT-Verlauf zum Projekt (nur Text)</td></tr>
+<tr><td><code>_input\99_Archiv_ueberholt_und_Beweise</code></td><td>Nicht für den Bau: älteres Sohbet-Next-Pack, die Vorfallsprotokolle (PDF), GitHub-Screenshots</td></tr>
+<tr><td><a href="_reference/Sohbet/HIER_ZIP_ENTPACKEN.txt">_reference\Sohbet</a></td><td>Hier liegt das alte Sohbet-Projekt, nur zum Lesen</td></tr>
+<tr><td><code>docs\</code> <code>src\</code> <code>tests\</code></td><td>Das neue Produkt entsteht hier (noch leer)</td></tr>
+<tr><td><code>tools\</code></td><td>Einrichtungsskript und Ordner-Icons</td></tr>
+</table></div>
+
+<h2>Referenzbilder (32)</h2>
+<p class="sub">Klick öffnet das Bild in voller Größe. Die Konzeptbilder von Gemini/ChatGPT zeigen die Richtung, sind aber keine fertigen Assets.</p>
+<div class="gal">
+<figure><a href="_input/01_Bilder/01_image%2820261220-113321%29.webp"><img loading="lazy" src="_input/01_Bilder/01_image%2820261220-113321%29.webp" alt=""></a><figcaption><b>01</b> Sohbet aktuell: Diktat-Ansicht</figcaption></figure>
+<figure><a href="_input/01_Bilder/02_image%2820261220-113327%29.webp"><img loading="lazy" src="_input/01_Bilder/02_image%2820261220-113327%29.webp" alt=""></a><figcaption><b>02</b> Sohbet aktuell: Einstellungen</figcaption></figure>
+<figure><a href="_input/01_Bilder/03_Aufnahmen_2.png"><img loading="lazy" src="_input/01_Bilder/03_Aufnahmen_2.png" alt=""></a><figcaption><b>03</b> WhisPaste-Referenz: Aufnahmen (Ansicht 2)</figcaption></figure>
+<figure><a href="_input/01_Bilder/04_Aufnahmen.png"><img loading="lazy" src="_input/01_Bilder/04_Aufnahmen.png" alt=""></a><figcaption><b>04</b> WhisPaste-Referenz: Aufnahmen</figcaption></figure>
+<figure><a href="_input/01_Bilder/05_W%C3%B6rterbuch.png"><img loading="lazy" src="_input/01_Bilder/05_W%C3%B6rterbuch.png" alt=""></a><figcaption><b>05</b> WhisPaste-Referenz: Wörterbuch</figcaption></figure>
+<figure><a href="_input/01_Bilder/06_Einstellungen.png"><img loading="lazy" src="_input/01_Bilder/06_Einstellungen.png" alt=""></a><figcaption><b>06</b> WhisPaste-Referenz: Einstellungen</figcaption></figure>
+<figure><a href="_input/01_Bilder/07_Speicher.png"><img loading="lazy" src="_input/01_Bilder/07_Speicher.png" alt=""></a><figcaption><b>07</b> WhisPaste-Referenz: Speicher / Statistik</figcaption></figure>
+<figure><a href="_input/01_Bilder/08_Notizen.png"><img loading="lazy" src="_input/01_Bilder/08_Notizen.png" alt=""></a><figcaption><b>08</b> WhisPaste-Referenz: Notizen</figcaption></figure>
+<figure><a href="_input/01_Bilder/09_download%281%29.webp"><img loading="lazy" src="_input/01_Bilder/09_download%281%29.webp" alt=""></a><figcaption><b>09</b> WhisPaste-Referenz: Notizen (weitere Ansicht)</figcaption></figure>
+<figure><a href="_input/01_Bilder/10_sohbet_overlay_standard_ansicht.webp"><img loading="lazy" src="_input/01_Bilder/10_sohbet_overlay_standard_ansicht.webp" alt=""></a><figcaption><b>10</b> Overlay aktuell: Standard</figcaption></figure>
+<figure><a href="_input/01_Bilder/11_sohbet_overlay_kompakt_ansicht.webp"><img loading="lazy" src="_input/01_Bilder/11_sohbet_overlay_kompakt_ansicht.webp" alt=""></a><figcaption><b>11</b> Overlay aktuell: Kompakt</figcaption></figure>
+<figure><a href="_input/01_Bilder/12_overlay-aktuell.png"><img loading="lazy" src="_input/01_Bilder/12_overlay-aktuell.png" alt=""></a><figcaption><b>12</b> Overlay im Browser (Größenvergleich)</figcaption></figure>
+<figure><a href="_input/01_Bilder/13_image%2820261220-114916%29.webp"><img loading="lazy" src="_input/01_Bilder/13_image%2820261220-114916%29.webp" alt=""></a><figcaption><b>13</b> Browser-Screenshot</figcaption></figure>
+<figure><a href="_input/01_Bilder/14_Gemini_Generated_Image_b86731df696c99a4.webp"><img loading="lazy" src="_input/01_Bilder/14_Gemini_Generated_Image_b86731df696c99a4.webp" alt=""></a><figcaption><b>14</b> Overlay-Konzept (Gemini)</figcaption></figure>
+<figure><a href="_input/01_Bilder/15_image%2820261220-115819%29.webp"><img loading="lazy" src="_input/01_Bilder/15_image%2820261220-115819%29.webp" alt=""></a><figcaption><b>15</b> Browser-Screenshot</figcaption></figure>
+<figure><a href="_input/01_Bilder/16_Gemini_Generated_Image_b86731df696c99a4%20%281%29.webp"><img loading="lazy" src="_input/01_Bilder/16_Gemini_Generated_Image_b86731df696c99a4%20%281%29.webp" alt=""></a><figcaption><b>16</b> Overlay-Konzept groß (Gemini)</figcaption></figure>
+<figure><a href="_input/01_Bilder/17_Gemini_Generated_Image_b86731df696c99a4%281%29.webp"><img loading="lazy" src="_input/01_Bilder/17_Gemini_Generated_Image_b86731df696c99a4%281%29.webp" alt=""></a><figcaption><b>17</b> Overlay-Konzept (Gemini)</figcaption></figure>
+<figure><a href="_input/01_Bilder/18_Gemini_Generated_Image_b86731df696c99a4%20%283%29.webp"><img loading="lazy" src="_input/01_Bilder/18_Gemini_Generated_Image_b86731df696c99a4%20%283%29.webp" alt=""></a><figcaption><b>18</b> Overlay-Konzept hell (Gemini)</figcaption></figure>
+<figure><a href="_input/01_Bilder/19_Gemini_Generated_Image_b86731df696c99a4%20%282%29.webp"><img loading="lazy" src="_input/01_Bilder/19_Gemini_Generated_Image_b86731df696c99a4%20%282%29.webp" alt=""></a><figcaption><b>19</b> Overlay-Konzept hell (Gemini)</figcaption></figure>
+<figure><a href="_input/01_Bilder/20_sohbet_icon_aufnahme_aktiv.webp"><img loading="lazy" src="_input/01_Bilder/20_sohbet_icon_aufnahme_aktiv.webp" alt=""></a><figcaption><b>20</b> Icon: Aufnahme aktiv</figcaption></figure>
+<figure><a href="_input/01_Bilder/21_sohbet_icon_aufnahme_pause.webp"><img loading="lazy" src="_input/01_Bilder/21_sohbet_icon_aufnahme_pause.webp" alt=""></a><figcaption><b>21</b> Icon: Aufnahme pausiert</figcaption></figure>
+<figure><a href="_input/01_Bilder/22_sohbet_icon_ki_verarbeitung.webp"><img loading="lazy" src="_input/01_Bilder/22_sohbet_icon_ki_verarbeitung.webp" alt=""></a><figcaption><b>22</b> Icon: KI-Verarbeitung</figcaption></figure>
+<figure><a href="_input/01_Bilder/23_image%2820261220-121002%29.webp"><img loading="lazy" src="_input/01_Bilder/23_image%2820261220-121002%29.webp" alt=""></a><figcaption><b>23</b> Sohbet aktuell: Diktat</figcaption></figure>
+<figure><a href="_input/01_Bilder/24_image%2820261220-121026%29.webp"><img loading="lazy" src="_input/01_Bilder/24_image%2820261220-121026%29.webp" alt=""></a><figcaption><b>24</b> Sohbet aktuell: Verlauf</figcaption></figure>
+<figure><a href="_input/01_Bilder/25_image%2820261220-121031%29.webp"><img loading="lazy" src="_input/01_Bilder/25_image%2820261220-121031%29.webp" alt=""></a><figcaption><b>25</b> Sohbet aktuell: KI-Modelle (Teil 1)</figcaption></figure>
+<figure><a href="_input/01_Bilder/26_image%2820261220-121037%29.webp"><img loading="lazy" src="_input/01_Bilder/26_image%2820261220-121037%29.webp" alt=""></a><figcaption><b>26</b> Sohbet aktuell: KI-Modelle (Teil 2)</figcaption></figure>
+<figure><a href="_input/01_Bilder/27_image%2820261220-121044%29.webp"><img loading="lazy" src="_input/01_Bilder/27_image%2820261220-121044%29.webp" alt=""></a><figcaption><b>27</b> Sohbet aktuell: Einstellungen (Teil 1)</figcaption></figure>
+<figure><a href="_input/01_Bilder/28_image%2820261220-121053%29.webp"><img loading="lazy" src="_input/01_Bilder/28_image%2820261220-121053%29.webp" alt=""></a><figcaption><b>28</b> Sohbet aktuell: Einstellungen (Teil 2)</figcaption></figure>
+<figure><a href="_input/01_Bilder/29_image%2820261220-121102%29.webp"><img loading="lazy" src="_input/01_Bilder/29_image%2820261220-121102%29.webp" alt=""></a><figcaption><b>29</b> Sohbet aktuell: Einstellungen (Teil 3)</figcaption></figure>
+<figure><a href="_input/01_Bilder/30_image%2820261220-121107%29.webp"><img loading="lazy" src="_input/01_Bilder/30_image%2820261220-121107%29.webp" alt=""></a><figcaption><b>30</b> Sohbet aktuell: Einstellungen (Teil 4)</figcaption></figure>
+<figure><a href="_input/01_Bilder/31_a_high_detail_promotional_ui_montage_of_a_software.png"><img loading="lazy" src="_input/01_Bilder/31_a_high_detail_promotional_ui_montage_of_a_software.png" alt=""></a><figcaption><b>31</b> Konzeptbild WhisperFlow (ChatGPT)</figcaption></figure>
+<figure><a href="_input/01_Bilder/32_a_detailed_advertising_packaging_banner_composite.png"><img loading="lazy" src="_input/01_Bilder/32_a_detailed_advertising_packaging_banner_composite.png" alt=""></a><figcaption><b>32</b> Konzeptbild Sohbet Next (ChatGPT)</figcaption></figure>
+</div>
+</main></body></html>

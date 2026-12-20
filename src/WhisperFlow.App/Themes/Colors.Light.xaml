@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- WhisperFlow Light: eigenständig gestaltet, dunkle Waldgrün-Navigation, helle Inhaltsflächen.
+         Acid Lime nur als Fläche (mit dunkler Schrift), als Textfarbe dient ein dunkles Grün. -->
+
+    <Color x:Key="Color.WindowBackground">#EEF2EC</Color>
+    <Color x:Key="Color.Sidebar">#0B1B13</Color>
+    <Color x:Key="Color.SidebarText">#F4F7F2</Color>
+    <Color x:Key="Color.SidebarTextMuted">#A9BBAE</Color>
+    <Color x:Key="Color.SidebarItemHover">#13291D</Color>
+    <Color x:Key="Color.SidebarItemActive">#1B3A28</Color>
+    <Color x:Key="Color.Surface">#FFFFFF</Color>
+    <Color x:Key="Color.SurfaceAlt">#F5F8F3</Color>
+    <Color x:Key="Color.Border">#D3DDD0</Color>
+    <Color x:Key="Color.TextPrimary">#111814</Color>
+    <Color x:Key="Color.TextSecondary">#4F5D53</Color>
+    <Color x:Key="Color.Accent">#B7F500</Color>
+    <Color x:Key="Color.AccentHover">#A6DE00</Color>
+    <Color x:Key="Color.OnAccent">#0B1B13</Color>
+    <Color x:Key="Color.AccentText">#2F6400</Color>
+    <Color x:Key="Color.AccentSubtle">#EEF8D6</Color>
+    <Color x:Key="Color.InputBackground">#FFFFFF</Color>
+    <Color x:Key="Color.Danger">#C62828</Color>
+    <Color x:Key="Color.Warning">#8A5D00</Color>
+    <Color x:Key="Color.Success">#1E7B34</Color>
+    <Color x:Key="Color.Focus">#2F6400</Color>
+    <Color x:Key="Color.BottomBar">#0B1B13</Color>
+    <Color x:Key="Color.BottomBarText">#F4F7F2</Color>
+
+    <SolidColorBrush x:Key="Brush.WindowBackground" Color="{StaticResource Color.WindowBackground}" />
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="{StaticResource Color.Sidebar}" />
+    <SolidColorBrush x:Key="Brush.SidebarText" Color="{StaticResource Color.SidebarText}" />
+    <SolidColorBrush x:Key="Brush.SidebarTextMuted" Color="{StaticResource Color.SidebarTextMuted}" />
+    <SolidColorBrush x:Key="Brush.SidebarItemHover" Color="{StaticResource Color.SidebarItemHover}" />
+    <SolidColorBrush x:Key="Brush.SidebarItemActive" Color="{StaticResource Color.SidebarItemActive}" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Surface}" />
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="{StaticResource Color.SurfaceAlt}" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+    <SolidColorBrush x:Key="Brush.TextPrimary" Color="{StaticResource Color.TextPrimary}" />
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="{StaticResource Color.TextSecondary}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="{StaticResource Color.AccentHover}" />
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="{StaticResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="{StaticResource Color.AccentText}" />
+    <SolidColorBrush x:Key="Brush.AccentSubtle" Color="{StaticResource Color.AccentSubtle}" />
+    <SolidColorBrush x:Key="Brush.InputBackground" Color="{StaticResource Color.InputBackground}" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+    <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
+    <SolidColorBrush x:Key="Brush.Focus" Color="{StaticResource Color.Focus}" />
+    <SolidColorBrush x:Key="Brush.BottomBar" Color="{StaticResource Color.BottomBar}" />
+    <SolidColorBrush x:Key="Brush.BottomBarText" Color="{StaticResource Color.BottomBarText}" />
+</ResourceDictionary>

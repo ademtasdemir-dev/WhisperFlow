@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>WhisperFlow</AssemblyName>
+    <RootNamespace>WhisperFlow.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>WhisperFlow</AssemblyTitle>
+    <Description>Lokales Diktat für Windows – Sprache zu Text, ohne Cloud.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WhisperFlow.Core\WhisperFlow.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WhisperFlow.Tests" />
+  </ItemGroup>
+
+</Project>

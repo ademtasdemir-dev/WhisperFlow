@@ -1,0 +1,29 @@
+# Material, das nicht ins neue Repository gehört
+_input/
+_reference/
+tools/
+
+# Build und IDE
+bin/
+obj/
+.vs/
+*.user
+*.suo
+publish/
+artifacts/
+TestResults/
+
+# Lokale Build-Umgebung (NuGet-Cache, dotnet-Home, Temp, Testdaten) – bleibt im Projektordner
+.local/
+
+# Modelle und Daten
+*.bin
+*.gguf
+*.ggml
+models/
+*.log
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store

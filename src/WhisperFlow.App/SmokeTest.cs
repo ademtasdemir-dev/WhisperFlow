@@ -1,0 +1,135 @@
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using WhisperFlow.App.Views;
+using WhisperFlow.Core.Data;
+using WhisperFlow.Core.Settings;
+
+namespace WhisperFlow.App;
+
+/// <summary>
+/// Startet die App ohne sichtbares Fenster und prüft die Grundfunktionen:
+/// Einstellungen, Datenbank (inkl. FTS5 der ausgelieferten SQLite), Themes und das Rendern der Oberfläche.
+/// Ergebnis: <c>smoke-result.txt</c> und PNG-Bilder im Datenordner. Exit-Code 0 = alles in Ordnung.
+/// </summary>
+internal static class SmokeTest
+{
+    public const int Width = 1200;
+    public const int Height = 780;
+
+    public static int Run(AppServices services)
+    {
+        var report = new StringBuilder();
+        var failures = 0;
+
+        void Check(string name, Func<string> action)
+        {
+            try
+            {
+                var detail = action();
+                report.AppendLine(CultureInfo.InvariantCulture, $"OK   {name}: {detail}");
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                report.AppendLine(CultureInfo.InvariantCulture, $"FAIL {name}: {ex.GetType().Name}: {ex.Message}");
+                services.Log.Log(Core.Logging.LogLevel.Error, "Smoke", $"Prüfung fehlgeschlagen: {name}", ex);
+            }
+        }
+
+        Check("Einstellungsdatei", () =>
+        {
+            if (!File.Exists(services.Paths.SettingsFile)) throw new InvalidOperationException("Datei fehlt.");
+            var reloaded = new SettingsStore(services.Paths.SettingsFile).Load();
+            if (reloaded.SchemaVersion != AppSettings.CurrentSchemaVersion) throw new InvalidOperationException("Falsches Schema.");
+            return $"Schema {reloaded.SchemaVersion}, Theme {reloaded.General.Theme}, Sprache {reloaded.Dictation.Language}";
+        });
+
+        Check("Datenbank-Schema", () =>
+        {
+            var info = DatabaseInfo.Collect(services.Database);
+            if (info.SchemaVersion != Migrations.LatestVersion) throw new InvalidOperationException($"Version {info.SchemaVersion}");
+            if (!info.IntegrityOk) throw new InvalidOperationException("integrity_check meldet Fehler.");
+            return $"Version {info.SchemaVersion}, Integrität ok";
+        });
+
+        Check("Volltextsuche (FTS5)", () =>
+        {
+            using var connection = services.Database.OpenConnection();
+            using var tx = connection.BeginTransaction();
+            using (var insert = connection.CreateCommand())
+            {
+                insert.Transaction = tx;
+                insert.CommandText = """
+                    INSERT INTO recordings (created_utc, updated_utc, raw_text, final_text)
+                    VALUES ('2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', 'smoke prüfung', 'Smoke Prüfung');
+                    """;
+                insert.ExecuteNonQuery();
+            }
+
+            using var search = connection.CreateCommand();
+            search.Transaction = tx;
+            search.CommandText = "SELECT COUNT(*) FROM recordings_fts WHERE recordings_fts MATCH 'prufung';";
+            var hits = Convert.ToInt64(search.ExecuteScalar(), CultureInfo.InvariantCulture);
+            tx.Rollback(); // Datenbank bleibt unverändert
+            if (hits != 1) throw new InvalidOperationException($"{hits} Treffer statt 1.");
+            return "Treffer gefunden (diakritikunabhängig), Änderung zurückgerollt";
+        });
+
+        var outputDir = Path.Combine(services.Paths.Root, "smoke");
+        Directory.CreateDirectory(outputDir);
+        var requested = services.Settings.Current.General.Theme;
+        foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
+        {
+            Check($"Oberfläche rendern ({theme})", () =>
+            {
+                services.Themes.Apply(theme);
+                var file = Path.Combine(outputDir, $"shell-{theme.ToString().ToLowerInvariant()}.png");
+                var stats = RenderToPng(new ShellView(services), file);
+                return $"{Path.GetFileName(file)}, {stats}";
+            });
+        }
+
+        services.Themes.Apply(requested);
+
+        report.Insert(0, $"WhisperFlow {AppInfo.Version} Smoke-Test {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}{Environment.NewLine}");
+        report.AppendLine(failures == 0 ? "ERGEBNIS: BESTANDEN" : $"ERGEBNIS: {failures} FEHLER");
+        File.WriteAllText(Path.Combine(services.Paths.Root, "smoke-result.txt"), report.ToString(), new UTF8Encoding(false));
+        services.Log.Log(Core.Logging.LogLevel.Info, "Smoke", failures == 0 ? "Smoke-Test bestanden." : $"Smoke-Test: {failures} Fehler.");
+        return failures == 0 ? 0 : 3;
+    }
+
+    /// <summary>Rendert ein Element offscreen und prüft, dass das Bild nicht leer/einfarbig ist.</summary>
+    internal static string RenderToPng(FrameworkElement element, string file)
+    {
+        element.Measure(new Size(Width, Height));
+        element.Arrange(new Rect(0, 0, Width, Height));
+        element.UpdateLayout();
+
+        var bitmap = new RenderTargetBitmap(Width, Height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        bitmap.Freeze();
+
+        var pixels = new byte[Width * Height * 4];
+        bitmap.CopyPixels(pixels, Width * 4, 0);
+        var distinct = new HashSet<int>();
+        for (var i = 0; i < pixels.Length; i += 4 * 97)
+        {
+            distinct.Add(BitConverter.ToInt32(pixels, i));
+        }
+
+        if (distinct.Count < 8)
+        {
+            throw new InvalidOperationException($"Bild wirkt leer ({distinct.Count} Farben).");
+        }
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(file);
+        encoder.Save(stream);
+        return $"{Width}×{Height}, {distinct.Count} Farbwerte in Stichprobe";
+    }
+}
