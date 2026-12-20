@@ -1,7 +1,7 @@
 # WhisperFlow – Aktueller Stand
 
 > Wird laufend fortgeschrieben, damit eine neue Sitzung nahtlos weitermachen kann.
-> Letzte Aktualisierung: 2026-12-20, Phase D abgeschlossen, Phase E (Overlay) beginnt.
+> Letzte Aktualisierung: 2026-12-20, Phase E abgeschlossen, Phase F (Hauptoberfläche) beginnt.
 
 ## Arbeitsmodus (Nutzerentscheid 2026-12-20): „Tempo vor Gründlichkeit“
 
@@ -19,7 +19,7 @@
 | B | Grundgerüst (Core, App-Shell, Themes, Einstellungen, DB, Tests) | fertig |
 | C | Diktier-Kern: Hardware, Modelle/Download, Whisper, Audio mit Pause, Hotkeys, Zwischenablage, Diktat-Ablauf, Diagnose | **fertig** (172 Tests, Smoke, Selbsttest Eingabe, e2e). Diagnose: `DIAGNOSE_SCHREIBWEISE.md` |
 | D | Korrektur: `Core/Correction` (RuleCorrector, ContentGuard, DictionaryApplier, LlmCorrector, TextCorrector), `Data/DictionaryRepository` | **fertig** |
-| E | Overlay (5 Designs × Dark/Light, 2 Skins, 2 Visualisierungen, STRG-Ziehen, Position) | offen |
+| E | Overlay: `Core/Overlay/OverlayLayout.cs` (Maße, Position, Pegelpuffer), `App/Overlay/` (OverlayWindow, OverlayVisual, OverlayPalette); in `App.xaml.cs` erzeugt | **fertig** |
 | F | Hauptoberfläche (Übersicht, Aufnahmen, Notizen, Wörterbuch, Textbausteine, Statistik, KI-Modelle, Overlay-Studio, Einstellungen, untere Leiste, Tray) | offen |
 | G | Branding (Logo/Icons SVG, PNG, ICO) | offen |
 | H | Release-Build, Installer, README | offen |
@@ -42,8 +42,13 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 
 ## Offen / nächste Schritte
 
-1. Phase E: Overlay (Basis: altes RecordingOverlayWindow/WaveformControl aus _reference kopieren, „Sohbet“ entfernen).
+1. Phase F: Hauptoberfläche mit allen Seiten, untere Leiste, Tray (Basis: TrayIconManager aus _reference kopieren, „Sohbet“ entfernen).
 2. Danach E, F, G, H wie oben.
+
+## Nutzer-Zusatz (2026-12-20)
+
+- Bewährten Code aus `_reference/Sohbet` als Kopie übernehmen statt neu schreiben (Original unverändert). NICHT übernehmen: `Clipboard.Clear` aus TextInjectorService, GitHub-Update-Prüfung.
+- Entscheidung: Bereits gebaute und getestete Teile (Audio, Hotkeys, Modelle, Hardware, Zwischenablage) bleiben; Neues (Overlay, Tray, Installer, Tests) baut auf Kopien der alten App auf.
 
 ## Hinweise
 

@@ -105,10 +105,16 @@ public partial class App : Application
         MainWindow = window;
         window.Closed += (_, _) => Shutdown(0);
         window.Show();
+
+        Overlay = new Overlay.OverlayWindow(Services, Services.Runtime.Dictation);
+        Overlay.ErrorClicked += (_, _) => { window.Show(); window.WindowState = WindowState.Normal; window.Activate(); };
     }
+
+    internal Overlay.OverlayWindow? Overlay { get; private set; }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Overlay?.Close();
         try
         {
             Services?.Themes.StopWatchingSystem();

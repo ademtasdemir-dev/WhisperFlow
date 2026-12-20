@@ -94,6 +94,47 @@ internal static class SmokeTest
             return $"Vulkan {(b.VulkanUsable ? "ja" : "nein")} ({b.VulkanDetail}); CPU ja; CUDA: {b.CudaDetail}";
         });
 
+        Check("Overlay: 5 Designs × Dark/Light × 2 Skins × 2 Visualisierungen × 5 Zustände", () =>
+        {
+            var dir = Path.Combine(services.Paths.Root, "overlay");
+            Directory.CreateDirectory(dir);
+            var count = 0;
+            var widths = new HashSet<double>();
+            foreach (var design in Enum.GetValues<Core.Settings.OverlayDesign>())
+            foreach (var theme in new[] { Core.Settings.OverlayThemeMode.Dark, Core.Settings.OverlayThemeMode.Light })
+            foreach (var skin in Enum.GetValues<Core.Settings.OverlaySkin>())
+            foreach (var viz in Enum.GetValues<Core.Settings.OverlayVisualization>())
+            foreach (var state in Enum.GetValues<Core.Overlay.OverlayState>())
+            {
+                var visual = new Overlay.OverlayVisual();
+                visual.Configure(new Core.Settings.OverlaySettings { Design = design, ThemeMode = theme, Skin = skin, Visualization = viz }, true);
+                visual.SetState(state, state == Core.Overlay.OverlayState.Error ? "Mikrofon nicht verfügbar" : null);
+                for (var i = 0; i < 20; i++) visual.Levels.Push(0.02f + 0.01f * (i % 5));
+                visual.SetElapsed(TimeSpan.FromSeconds(83));
+                visual.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                visual.Arrange(new Rect(visual.DesiredSize));
+                widths.Add(visual.DesiredSize.Width);
+                var bmp = new RenderTargetBitmap((int)visual.DesiredSize.Width, (int)visual.DesiredSize.Height, 96, 96, PixelFormats.Pbgra32);
+                bmp.Render(visual);
+                var px = new int[bmp.PixelWidth * bmp.PixelHeight];
+                bmp.CopyPixels(px, bmp.PixelWidth * 4, 0);
+                if (px.Distinct().Count() < 4) throw new InvalidOperationException($"Overlay leer: {design}/{theme}/{skin}/{viz}/{state}");
+                if (state == Core.Overlay.OverlayState.Recording && viz == Core.Settings.OverlayVisualization.Waveform)
+                {
+                    var enc = new PngBitmapEncoder();
+                    enc.Frames.Add(BitmapFrame.Create(bmp));
+                    using var fs = File.Create(Path.Combine(dir, $"{design}-{theme}-{skin}.png"));
+                    enc.Save(fs);
+                }
+
+                count++;
+            }
+
+            var sizes = Enum.GetValues<Core.Settings.OverlaySize>().Select(sz => Core.Overlay.OverlayLayout.SizeFor(Core.Settings.OverlayDesign.Capsule, sz).Width).ToArray();
+            if (sizes.Distinct().Count() != 3) throw new InvalidOperationException("Größen nicht unterschiedlich");
+            return $"{count} Varianten gerendert, {widths.Count} Breiten, Größen Kapsel {string.Join("/", sizes)} px, Bilder in {dir}";
+        });
+
         Check("Diktierfunktion aufbauen (ohne Mikrofon und Hotkeys)", () =>
         {
             services.Runtime = new Runtime.DictationRuntime(services);

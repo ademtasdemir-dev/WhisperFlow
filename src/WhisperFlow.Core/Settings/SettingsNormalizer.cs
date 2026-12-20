@@ -51,6 +51,11 @@ public static class SettingsNormalizer
         s.Output.ClipboardRestoreDelayMs = Clamp(s.Output.ClipboardRestoreDelayMs, 50, 2000, ref fixes);
 
         // Overlay
+        if (!Enum.IsDefined(s.Overlay.Design)) { s.Overlay.Design = OverlayDesign.Capsule; fixes++; }
+        if (!Enum.IsDefined(s.Overlay.Skin)) { s.Overlay.Skin = OverlaySkin.WhisperFlow; fixes++; }
+        if (!Enum.IsDefined(s.Overlay.ThemeMode)) { s.Overlay.ThemeMode = OverlayThemeMode.Dark; fixes++; }
+        if (!Enum.IsDefined(s.Overlay.Visualization)) { s.Overlay.Visualization = OverlayVisualization.Waveform; fixes++; }
+        if (!Enum.IsDefined(s.Overlay.Size)) { s.Overlay.Size = OverlaySize.Medium; fixes++; }
         s.Overlay.Opacity = Clamp(s.Overlay.Opacity, MinOverlayOpacity, MaxOverlayOpacity, 0.9, ref fixes);
         var placements = new Dictionary<string, OverlayPlacement>(StringComparer.OrdinalIgnoreCase);
         foreach (var (key, value) in s.Overlay.Placements ?? [])

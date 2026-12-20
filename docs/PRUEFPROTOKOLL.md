@@ -131,3 +131,9 @@ Light verwendet eine dunkle Waldgrün-Navigation mit hellen Inhaltsflächen. Die
 - Build grün, 196/196 Tests, Smoke bestanden.
 - Regeln (Satzanfänge, Leerzeichen, Schlusspunkt, englisches „I“, türkisches „İ“), Wörterbuch (Ersetzungen in Reihenfolge, Fachbegriffe, Sprache, Import/Export), optionales LLM über lokalen OpenAI-kompatiblen Server (nur localhost) mit Prüfregel `ContentGuard` (verwirft Umstellen, Ersetzen, Übersetzen, Ergänzen).
 - Nicht echt getestet: LLM mit einem echten lokalen Server (kein Server/Modell installiert; getestet mit lokalem Testserver).
+
+## Phase E – Overlay (Kurzprüfung)
+
+- Build grün, 201/201 Tests, Smoke bestanden: 200 Varianten (5 Designs × Dark/Light × 2 Skins × 2 Visualisierungen × 5 Zustände) offscreen gerendert und auf Inhalt geprüft; Größen Kapsel 184/230/299 px (Klein/Mittel/Groß).
+- Basis: Overlay-Fenster und Wellenform der alten App (nie Fokus stehlen, klickdurchlässig, gespiegelte Wellenform), erweitert.
+- Nicht getestet (nur am echten Bildschirm prüfbar): STRG+Ziehen, Knöpfe mit STRG, Position pro Monitor, DPI-Wechsel, Sichtbarkeit über Spielen.

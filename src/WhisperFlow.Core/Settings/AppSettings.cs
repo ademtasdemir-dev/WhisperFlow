@@ -23,6 +23,8 @@ public enum OverlayThemeMode { FollowApp, Dark, Light }
 
 public enum OverlayVisualization { Waveform, SpeakingHead }
 
+public enum OverlaySize { Small, Medium, Large }
+
 public enum HotkeyAction
 {
     ToggleRecording,
@@ -104,8 +106,11 @@ public sealed class OverlaySettings
     public OverlaySkin Skin { get; set; } = OverlaySkin.WhisperFlow;
     public OverlayThemeMode ThemeMode { get; set; } = OverlayThemeMode.Dark;
     public OverlayVisualization Visualization { get; set; } = OverlayVisualization.Waveform;
+    public OverlaySize Size { get; set; } = OverlaySize.Medium;
     public double Opacity { get; set; } = 0.9;
     public bool ShowLogo { get; set; } = true;
+    /// <summary>Overlay auch im Leerlauf („Bereit“) zeigen. Standard: nur während eines Diktats.</summary>
+    public bool ShowWhenIdle { get; set; }
     private Dictionary<string, OverlayPlacement> _placements = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Position pro Monitor (Schlüssel = Gerätename des Monitors, Groß-/Kleinschreibung egal).</summary>
