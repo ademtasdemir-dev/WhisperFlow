@@ -25,6 +25,40 @@ public enum OverlayVisualization { Waveform, SpeakingHead }
 
 public enum OverlaySize { Small, Medium, Large }
 
+/// <summary>Auswahl für einen Rückmeldeton: selbst erzeugte dezente Töne oder eigene WAV-Datei.</summary>
+public enum SoundChoice { Soft, DoubleTone, Chime, Click, Custom }
+
+public enum SoundEvent { Start, Pause, Stop, Error, Cancel }
+
+public sealed class SoundEventSettings
+{
+    public bool Enabled { get; set; } = true;
+    public SoundChoice Sound { get; set; } = SoundChoice.Soft;
+    /// <summary>Pfad einer eigenen WAV-Datei (nur bei <see cref="SoundChoice.Custom"/>).</summary>
+    public string CustomFile { get; set; } = string.Empty;
+}
+
+public sealed class SoundSettings
+{
+    /// <summary>Lautstärke 0..1. Standard bewusst leise.</summary>
+    public double Volume { get; set; } = 0.3;
+    public SoundEventSettings Start { get; set; } = new();
+    public SoundEventSettings Pause { get; set; } = new();
+    public SoundEventSettings Stop { get; set; } = new();
+    public SoundEventSettings Error { get; set; } = new() { Sound = SoundChoice.DoubleTone };
+    /// <summary>Abbruch-Ton war nicht beauftragt: Standard AUS.</summary>
+    public SoundEventSettings Cancel { get; set; } = new() { Enabled = false };
+
+    public SoundEventSettings For(SoundEvent e) => e switch
+    {
+        SoundEvent.Start => Start,
+        SoundEvent.Pause => Pause,
+        SoundEvent.Stop => Stop,
+        SoundEvent.Error => Error,
+        _ => Cancel
+    };
+}
+
 public enum HotkeyAction
 {
     ToggleRecording,
@@ -60,7 +94,13 @@ public sealed class GeneralSettings
     public bool StartMinimizedToTray { get; set; } = true;
     /// <summary>Schließen des Fensters blendet es nur aus; Beenden über das Tray-Menü.</summary>
     public bool CloseToTray { get; set; } = true;
+    /// <summary>Hauptschalter für alle Rückmeldetöne; Einzelheiten in <see cref="Sounds"/>.</summary>
     public bool PlayFeedbackSounds { get; set; } = true;
+    public SoundSettings Sounds { get; set; } = new();
+    /// <summary>Hinweis-Blase beim Schließen mit X („läuft im Infobereich weiter“). Standard AUS (Nutzerwunsch).</summary>
+    public bool ShowTrayHintOnClose { get; set; }
+    /// <summary>Windows-Benachrichtigung bei Diktatfehlern. Standard AUS (nicht beauftragt).</summary>
+    public bool ShowErrorNotifications { get; set; }
 }
 
 public sealed class DictationSettings
@@ -113,6 +153,8 @@ public sealed class OverlaySettings
     public bool ShowLogo { get; set; } = true;
     /// <summary>Overlay auch im Leerlauf („Bereit“) zeigen. Standard: nur während eines Diktats.</summary>
     public bool ShowWhenIdle { get; set; }
+    /// <summary>Fehlermeldung im Overlay auch dann zeigen, wenn das Overlay ausgeschaltet ist. Standard AUS.</summary>
+    public bool ShowErrorsWhenDisabled { get; set; }
     private Dictionary<string, OverlayPlacement> _placements = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Position pro Monitor (Schlüssel = Gerätename des Monitors, Groß-/Kleinschreibung egal).</summary>

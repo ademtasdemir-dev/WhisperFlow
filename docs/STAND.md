@@ -42,6 +42,11 @@ Lokale Modelle für Tests: `.local\models\ggml-tiny.bin`, `.local\models\ggml-la
 
 ## Offen / nächste Schritte
 
+**Laufender Auftrag (Töne/Hinweise, 2026-12-20) – teilweise erledigt:**
+- Erledigt: Einstellungen `General.Sounds` (`SoundSettings`, pro Ereignis Start/Pause/Stop/Error/Cancel, `SoundChoice` Soft/DoubleTone/Chime/Click/Custom, Lautstärke 0,3; Cancel standardmäßig aus) samt Normalizer. Ungefragte Meldungen jetzt per Einstellung, Standard AUS: Hinweisblase beim Schließen (`ShowTrayHintOnClose`), Windows-Benachrichtigung bei Fehlern (`ShowErrorNotifications`), Overlay-Fehler bei ausgeschaltetem Overlay (`Overlay.ShowErrorsWhenDisabled`); Schalter in Einstellungen → Allgemein.
+- OFFEN: `Runtime/FeedbackSounds.cs` auf `SoundSettings` umbauen (Presets erzeugen, Lautstärke, eigene WAV über NAudio, Ereignis-Zuordnung: Recording aus Idle = Start, Pause/Fortsetzen = Pause, Processing = Stop, Failed/NotInserted = Error, Cancelled = Cancel), `DictationRuntime` Zeilen mit `Sounds.OnStatus/OnOutcome` anpassen; UI in Einstellungen → Allgemein (je Ereignis Schalter, Auswahl, WAV-Datei wählen, ▶ Probehören, Lautstärkeregler). Messagebox „Als Notiz gespeichert“ (RecordingsPage) durch Text in der Seite ersetzen. Danach Build+Smoke, Commit-Phase.ps1, Installer neu, SHA-256 in docs/RELEASE_1.0.0.md aktualisieren, dem Nutzer die gefundenen ungefragten Meldungen auflisten.
+
+
 1. Handtests durch den Nutzer (siehe Abschlussbericht): Mikrofon, Hotkeys in Teams/Word/Browser, Overlay (STRG+Ziehen, Monitore), Spiele, Installer mit Oberfläche.
 2. Danach Fehler aus den Handtests beheben.
 

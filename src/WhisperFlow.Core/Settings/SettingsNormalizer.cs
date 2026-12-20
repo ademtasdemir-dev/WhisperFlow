@@ -51,6 +51,21 @@ public static class SettingsNormalizer
         s.Output.ClipboardRestoreDelayMs = Clamp(s.Output.ClipboardRestoreDelayMs, 50, 2000, ref fixes);
 
         // Overlay
+        s.General.Sounds ??= Fix(new SoundSettings(), ref fixes);
+        var snd = s.General.Sounds;
+        snd.Start ??= Fix(new SoundEventSettings(), ref fixes);
+        snd.Pause ??= Fix(new SoundEventSettings(), ref fixes);
+        snd.Stop ??= Fix(new SoundEventSettings(), ref fixes);
+        snd.Error ??= Fix(new SoundEventSettings { Sound = SoundChoice.DoubleTone }, ref fixes);
+        snd.Cancel ??= Fix(new SoundEventSettings { Enabled = false }, ref fixes);
+        snd.Volume = Clamp(snd.Volume, 0, 1, 0.3, ref fixes);
+        foreach (var ev in Enum.GetValues<SoundEvent>())
+        {
+            var es = snd.For(ev);
+            es.CustomFile ??= string.Empty;
+            if (!Enum.IsDefined(es.Sound) || (es.Sound == SoundChoice.Custom && es.CustomFile.Length == 0)) { es.Sound = SoundChoice.Soft; fixes++; }
+        }
+
         if (!Enum.IsDefined(s.Overlay.Design)) { s.Overlay.Design = OverlayDesign.Capsule; fixes++; }
         if (!Enum.IsDefined(s.Overlay.Skin)) { s.Overlay.Skin = OverlaySkin.WhisperFlow; fixes++; }
         if (!Enum.IsDefined(s.Overlay.ThemeMode)) { s.Overlay.ThemeMode = OverlayThemeMode.Dark; fixes++; }

@@ -125,7 +125,7 @@ public sealed class OverlayWindow : Window
         {
             case DictationOutcomeKind.Failed:
             case DictationOutcomeKind.NotInserted:
-                // Fehler immer zeigen, auch wenn das Overlay aus ist – sonst geht die Meldung verloren.
+                if (!settings.Enabled && !settings.ShowErrorsWhenDisabled) return;
                 SetVisualState(OverlayState.Error, Shorten(outcome.Message));
                 StartHide(5000);
                 return;

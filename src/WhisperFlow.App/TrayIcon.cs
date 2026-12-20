@@ -81,7 +81,7 @@ public sealed class TrayIcon : IDisposable
             rt.Dictation.Completed += (_, o) => Post(() =>
             {
                 _copyLastItem.Enabled = o.FinalText is { Length: > 0 };
-                if (o.Kind is DictationOutcomeKind.Failed or DictationOutcomeKind.NotInserted) ShowBalloon("WhisperFlow", o.Message, ToolTipIcon.Warning);
+                if (o.Kind is DictationOutcomeKind.Failed or DictationOutcomeKind.NotInserted && _services.Settings.Current.General.ShowErrorNotifications) ShowBalloon("WhisperFlow", o.Message, ToolTipIcon.Warning);
             });
         }
     }

@@ -121,7 +121,7 @@ public partial class App : Application
             {
                 args.Cancel = true;
                 window.Hide();
-                if (!_trayHintShown)
+                if (!_trayHintShown && Services.Settings.Current.General.ShowTrayHintOnClose)
                 {
                     _trayHintShown = true;
                     Tray?.ShowBalloon("WhisperFlow läuft weiter", "Diktieren mit der Taste geht weiter. Öffnen oder Beenden über das Symbol im Infobereich.");
