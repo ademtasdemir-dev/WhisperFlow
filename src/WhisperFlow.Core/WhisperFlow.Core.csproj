@@ -4,11 +4,15 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>WhisperFlow.Core</RootNamespace>
     <AssemblyName>WhisperFlow.Core</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>Kernlogik von WhisperFlow: Pfade, Einstellungen, Protokoll, Datenbank.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Whisper.net" />
+    <PackageReference Include="NAudio.Core" />
+    <PackageReference Include="NAudio.Wasapi" />
   </ItemGroup>
 
   <ItemGroup>

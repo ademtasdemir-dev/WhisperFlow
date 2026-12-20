@@ -23,10 +23,25 @@ public partial class App : Application
 
     internal static bool IsSmokeTest { get; private set; }
 
+    /// <summary>Kindprozess-Modus zur Backend-Prüfung: <c>WhisperFlow.exe --probe-backend=vulkan</c>.
+    /// Läuft getrennt, damit ein abstürzender Grafiktreiber nie die App selbst beendet.</summary>
+    public const string ProbeArgument = "--probe-backend=";
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var probe = e.Args.FirstOrDefault(a => a.StartsWith(ProbeArgument, StringComparison.OrdinalIgnoreCase));
+        if (probe is not null)
+        {
+            // Kein Datenordner, kein Fenster, keine Einzelinstanz-Sperre.
+            Console.Out.WriteLine(WhisperFlow.Core.Transcription.BackendProbe.RunInThisProcess(probe[ProbeArgument.Length..]));
+            Console.Out.Flush();
+            Shutdown(0);
+            return;
+        }
+
         IsSmokeTest = e.Args.Any(a => string.Equals(a, "--smoke-test", StringComparison.OrdinalIgnoreCase));
+        var selfTestInput = e.Args.Any(a => string.Equals(a, "--selftest-input", StringComparison.OrdinalIgnoreCase));
 
         AppPaths paths;
         try
@@ -39,7 +54,7 @@ public partial class App : Application
             return;
         }
 
-        if (!IsSmokeTest && !AcquireSingleInstance(paths))
+        if (!IsSmokeTest && !selfTestInput && !AcquireSingleInstance(paths))
         {
             Shutdown(0);
             return;
@@ -77,6 +92,15 @@ public partial class App : Application
             return;
         }
 
+        if (selfTestInput)
+        {
+            InputSelfTest.Start(Services, code => Shutdown(code));
+            return;
+        }
+
+        Services.Runtime = new Runtime.DictationRuntime(Services);
+        Services.Runtime.Start();
+
         var window = new MainWindow();
         MainWindow = window;
         window.Closed += (_, _) => Shutdown(0);
@@ -91,6 +115,15 @@ public partial class App : Application
         }
         catch (InvalidOperationException)
         {
+        }
+
+        try
+        {
+            Services?.Runtime?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            _log?.Error(Category, "Fehler beim Beenden der Diktierfunktion.", ex);
         }
 
         _log?.Info(Category, $"WhisperFlow beendet (Code {e.ApplicationExitCode}).");

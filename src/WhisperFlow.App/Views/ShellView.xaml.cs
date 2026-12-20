@@ -19,9 +19,10 @@ public partial class ShellView : UserControl
     {
         _services = services;
         InitializeComponent();
-        VersionText = $"Version {AppInfo.Version} · Grundgerüst";
+        VersionText = $"Version {AppInfo.Version} · Vorabversion";
         SyncThemeButtons();
         Refresh();
+        InitDictation();
     }
 
     public string VersionText { get; }

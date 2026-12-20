@@ -20,7 +20,7 @@ TestResults/
 *.bin
 *.gguf
 *.ggml
-models/
+/models/
 *.log
 
 # System

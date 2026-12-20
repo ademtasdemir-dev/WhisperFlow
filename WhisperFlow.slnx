@@ -6,6 +6,7 @@
     <Project Path="src/WhisperFlow.Core/WhisperFlow.Core.csproj" />
     <Project Path="src/WhisperFlow.App/WhisperFlow.App.csproj" />
     <Project Path="src/WhisperFlow.AssetGen/WhisperFlow.AssetGen.csproj" />
+    <Project Path="src/WhisperFlow.Bench/WhisperFlow.Bench.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WhisperFlow.Tests/WhisperFlow.Tests.csproj" />

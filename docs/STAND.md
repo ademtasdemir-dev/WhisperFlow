@@ -32,7 +32,7 @@ Smoke-Test-Ergebnis: `.local\smoke\<Konfiguration>\smoke-result.txt` und `…\sm
 ## Offen / nächste Schritte
 
 1. **Warten auf Go für Phase C** (Hardware-Erkennung, Modell-Download, Audio mit Pause, Whisper, Hotkeys, Zwischenablage, Diagnose Groß-/Kleinschreibung).
-2. Freigabe für den ersten Git-Commit einholen. Das Repo hat noch keinen Commit, alles ist untracked.
+2. Erster lokaler Commit `1cbe3fb` (Phase A + B, 59 Dateien) am 2026-12-20 mit Freigabe erstellt. Kein Remote, kein Push.
 3. Bekannte Grenze für Phase F: FTS-Suche faltet „ß“ nicht zu „ss“ (Details im Prüfprotokoll).
 4. Klärungspunkt: Im Benutzer-Temp entstanden 8 gesperrte `<GUID>.tmp` von einem fremden Prozess, vermutlich der Werkzeugumgebung. Siehe Prüfprotokoll.
 5. Kein Commit, kein Remote, kein Push ohne Freigabe.

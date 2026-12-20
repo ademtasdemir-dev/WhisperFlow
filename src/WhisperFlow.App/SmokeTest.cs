@@ -79,6 +79,28 @@ internal static class SmokeTest
             return "Treffer gefunden (diakritikunabhängig), Änderung zurückgerollt";
         });
 
+        Check("Hardware-Erkennung", () =>
+        {
+            var hw = new Core.Hardware.HardwareDetector().Detect();
+            if (hw.LogicalProcessors <= 0 || hw.TotalRamBytes <= 0) throw new InvalidOperationException("Keine CPU/RAM-Werte.");
+            return $"{hw.PrimaryGpu?.Name ?? "keine GPU"}, {SystemStatus.FormatBytes(hw.PrimaryGpu?.DedicatedVideoMemoryBytes ?? 0)} VRAM, {SystemStatus.FormatBytes(hw.TotalRamBytes)} RAM, {hw.PhysicalCores} Kerne";
+        });
+
+        Check("Backend-Prüfung im Kindprozess (WhisperFlow.exe --probe-backend=…)", () =>
+        {
+            var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Programmpfad unbekannt.");
+            var b = Core.Transcription.BackendProbe.ProbeAll(exe, App.ProbeArgument, TimeSpan.FromSeconds(30));
+            if (!b.CpuUsable) throw new InvalidOperationException($"CPU-Backend nicht nutzbar: {b.CpuDetail}");
+            return $"Vulkan {(b.VulkanUsable ? "ja" : "nein")} ({b.VulkanDetail}); CPU ja; CUDA: {b.CudaDetail}";
+        });
+
+        Check("Diktierfunktion aufbauen (ohne Mikrofon und Hotkeys)", () =>
+        {
+            services.Runtime = new Runtime.DictationRuntime(services);
+            var mics = Core.Audio.AudioDevices.ListMicrophones();
+            return $"Modellordner {services.Paths.ModelsDirectory}, {mics.Count} Mikrofon(e) gefunden";
+        });
+
         var outputDir = Path.Combine(services.Paths.Root, "smoke");
         Directory.CreateDirectory(outputDir);
         var requested = services.Settings.Current.General.Theme;
@@ -94,6 +116,8 @@ internal static class SmokeTest
         }
 
         services.Themes.Apply(requested);
+        services.Runtime?.Dispose();
+        services.Runtime = null;
 
         report.Insert(0, $"WhisperFlow {AppInfo.Version} Smoke-Test {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}{Environment.NewLine}");
         report.AppendLine(failures == 0 ? "ERGEBNIS: BESTANDEN" : $"ERGEBNIS: {failures} FEHLER");

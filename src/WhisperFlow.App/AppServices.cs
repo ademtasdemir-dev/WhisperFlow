@@ -14,4 +14,7 @@ public sealed class AppServices(AppPaths paths, FileLogger log, SettingsStore se
     public SettingsStore Settings { get; } = settings;
     public AppDatabase Database { get; } = database;
     public ThemeManager Themes { get; } = themes;
+
+    /// <summary>Diktierfunktion (nicht im Smoke-Test).</summary>
+    public Runtime.DictationRuntime? Runtime { get; set; }
 }
