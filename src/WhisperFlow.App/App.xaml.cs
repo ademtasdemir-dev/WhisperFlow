@@ -52,6 +52,7 @@ public partial class App : Application
 
         IsSmokeTest = e.Args.Any(a => string.Equals(a, "--smoke-test", StringComparison.OrdinalIgnoreCase));
         var selfTestInput = e.Args.Any(a => string.Equals(a, "--selftest-input", StringComparison.OrdinalIgnoreCase));
+        var selfTestAudio = e.Args.Any(a => string.Equals(a, "--selftest-audio", StringComparison.OrdinalIgnoreCase));
 
         AppPaths paths;
         try
@@ -64,7 +65,7 @@ public partial class App : Application
             return;
         }
 
-        if (!IsSmokeTest && !selfTestInput && !AcquireSingleInstance(paths))
+        if (!IsSmokeTest && !selfTestInput && !selfTestAudio && !AcquireSingleInstance(paths))
         {
             Shutdown(0);
             return;
@@ -99,6 +100,12 @@ public partial class App : Application
         {
             var exitCode = SmokeTest.Run(Services);
             Shutdown(exitCode);
+            return;
+        }
+
+        if (selfTestAudio)
+        {
+            AudioSelfTest.Start(Services, code => Shutdown(code));
             return;
         }
 
@@ -217,7 +224,7 @@ public partial class App : Application
         _instanceMutex = new Mutex(initiallyOwned: true, $@"Local\WhisperFlow.Instance.{id}", out var createdNew);
         _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\WhisperFlow.Activate.{id}");
 
-        if (!createdNew)
+        if (!createdNew && !TakeOverFromEndingInstance(_instanceMutex))
         {
             _activateEvent.Set();
             _instanceMutex.Dispose();
@@ -231,6 +238,22 @@ public partial class App : Application
                 ShowMainWindow();
             }), null, Timeout.Infinite, executeOnlyOnce: false);
         return true;
+    }
+
+    /// <summary>
+    /// Die Sperre ist belegt: Endet die andere Instanz gerade (Absturz, hartes Beenden, Neustart direkt nach „Beenden“),
+    /// wird die Sperre kurz danach frei oder verwaist. Dann übernimmt dieser Start, statt sich still zu beenden.
+    /// </summary>
+    private static bool TakeOverFromEndingInstance(Mutex mutex)
+    {
+        try
+        {
+            return mutex.WaitOne(TimeSpan.FromSeconds(2));
+        }
+        catch (AbandonedMutexException)
+        {
+            return true; // Vorgänger ist ohne Freigabe beendet worden – die Sperre gehört jetzt diesem Prozess.
+        }
     }
 
     private void RegisterGlobalExceptionHandlers()

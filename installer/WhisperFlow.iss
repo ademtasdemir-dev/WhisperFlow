@@ -11,13 +11,20 @@
 #ifndef PublishDir
   #define PublishDir "..\.local\publish\win-x64"
 #endif
+#ifndef AppIdValue
+  ; Feste AppId von WhisperFlow – nie ändern, sonst wird bei Updates doppelt installiert.
+  #define AppIdValue "{{6E2A9C47-1F3B-4D8E-A5C2-9B7D0E4F1A63}"
+#endif
+#ifndef DisplaySuffix
+  #define DisplaySuffix ""
+#endif
 #ifndef OutputDir
   #define OutputDir "..\.local\installer"
 #endif
 
 [Setup]
-; Feste AppId von WhisperFlow – nie ändern, sonst wird bei Updates doppelt installiert.
-AppId={{6E2A9C47-1F3B-4D8E-A5C2-9B7D0E4F1A63}
+; Abnahme-Tests (scripts\Test-Release.ps1) bauen mit eigener AppId, damit eine echte Installation unberührt bleibt.
+AppId={#AppIdValue}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
@@ -33,7 +40,7 @@ OutputDir={#OutputDir}
 OutputBaseFilename=WhisperFlow-Setup-{#MyAppVersion}
 SetupIconFile=..\src\WhisperFlow.App\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
-UninstallDisplayName={#MyAppName} (lokales Diktat)
+UninstallDisplayName={#MyAppName} (lokales Diktat){#DisplaySuffix}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

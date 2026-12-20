@@ -125,7 +125,7 @@ public sealed class OverlayWindow : Window
         {
             case DictationOutcomeKind.Failed:
             case DictationOutcomeKind.NotInserted:
-                if (!settings.Enabled && !settings.ShowErrorsWhenDisabled) return;
+                if (!ShouldShowError(settings)) return;
                 SetVisualState(OverlayState.Error, Shorten(outcome.Message));
                 StartHide(5000);
                 return;
@@ -151,6 +151,9 @@ public sealed class OverlayWindow : Window
                 return;
         }
     }
+
+    /// <summary>Fehler im Overlay: nur wenn das Overlay an ist, oder ausdrücklich auch im ausgeschalteten Zustand (Standard aus).</summary>
+    internal static bool ShouldShowError(OverlaySettings settings) => settings.Enabled || settings.ShowErrorsWhenDisabled;
 
     private static string Shorten(string message)
     {

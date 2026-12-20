@@ -24,6 +24,7 @@ public sealed class MicrophonePicker : StackPanel
     private DateTime _testStarted;
     private float _level;
     private float _peak;
+    private int _buffers;
     private bool _syncing;
 
     public MicrophonePicker(AppServices services)
@@ -58,6 +59,18 @@ public sealed class MicrophonePicker : StackPanel
 
     /// <summary>Angezeigte Texte der Auswahl (für den Smoke-Test).</summary>
     internal IReadOnlyList<string> DisplayNames => (_combo.ItemsSource as IEnumerable<AudioDevice> ?? []).Select(d => d.ToString()).ToList();
+
+    internal ComboBox Combo => _combo;
+    internal double MeterValue => _meter.Value;
+    internal float PeakLevel => _peak;
+    internal string StatusText => _status.Text;
+    internal bool IsTesting => _source is not null;
+    internal int BuffersReceived => Volatile.Read(ref _buffers);
+    internal void StartLevelTest() => StartTest();
+    internal void StopLevelTest() => StopTest();
+
+    /// <summary>Balkenwert für einen RMS-Pegel (gleiche Spreizung wie die Wellenform im Overlay).</summary>
+    internal static double MeterTarget(float rms) => Math.Clamp(Math.Sqrt(Math.Max(0, rms)) * 2.6, 0, 1);
 
     public void Load()
     {
@@ -112,6 +125,7 @@ public sealed class MicrophonePicker : StackPanel
                 foreach (var s in samples) sum += s * s;
                 var rms = samples.Length > 0 ? (float)Math.Sqrt(sum / samples.Length) : 0;
                 _level = rms;
+                Interlocked.Increment(ref _buffers);
                 if (rms > _peak) _peak = rms;
             };
             _source.Stopped += ex =>
@@ -125,6 +139,8 @@ public sealed class MicrophonePicker : StackPanel
             _source.Start();
             _testStarted = DateTime.UtcNow;
             _peak = 0;
+            _level = 0;
+            _buffers = 0;
             _testButton.Content = "Test beenden";
             _status.Text = $"Sprechen Sie jetzt … ({_source.DeviceName})";
             _ui.Start();
@@ -154,8 +170,7 @@ public sealed class MicrophonePicker : StackPanel
 
     private void UpdateMeter()
     {
-        // Gleiche Spreizung wie die Wellenform im Overlay: Sprache füllt den Balken gut sichtbar
-        var target = Math.Clamp(Math.Sqrt(Math.Max(0, _level)) * 2.6, 0, 1);
+        var target = MeterTarget(_level);
         _meter.Value = target > _meter.Value ? target : _meter.Value * 0.85 + target * 0.15;
         if (DateTime.UtcNow - _testStarted > TestDuration) StopTest();
     }

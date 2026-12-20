@@ -81,7 +81,7 @@ public sealed class TrayIcon : IDisposable
             rt.Dictation.Completed += (_, o) => Post(() =>
             {
                 _copyLastItem.Enabled = o.FinalText is { Length: > 0 };
-                if (o.Kind is DictationOutcomeKind.Failed or DictationOutcomeKind.NotInserted && _services.Settings.Current.General.ShowErrorNotifications) ShowBalloon("WhisperFlow", o.Message, ToolTipIcon.Warning);
+                if (ShouldNotifyError(_services.Settings.Current.General, o.Kind)) ShowBalloon("WhisperFlow", o.Message, ToolTipIcon.Warning);
             });
         }
     }
@@ -132,8 +132,17 @@ public sealed class TrayIcon : IDisposable
         };
     }
 
+    /// <summary>Windows-Benachrichtigung nach einem Diktat nur bei Fehlern und nur, wenn eingeschaltet (Standard aus).</summary>
+    internal static bool ShouldNotifyError(GeneralSettings settings, DictationOutcomeKind kind) =>
+        settings.ShowErrorNotifications && kind is DictationOutcomeKind.Failed or DictationOutcomeKind.NotInserted;
+
+    /// <summary>Anzahl angezeigter Hinweis-Blasen (Selbsttest).</summary>
+    internal int BalloonsShown { get; private set; }
+
     public void ShowBalloon(string title, string message, ToolTipIcon icon = ToolTipIcon.Info)
     {
+        BalloonsShown++;
+        _services.Log.Info("Tray", $"Hinweis angezeigt: {title}");
         try
         {
             _notifyIcon.ShowBalloonTip(4000, title, message, icon);

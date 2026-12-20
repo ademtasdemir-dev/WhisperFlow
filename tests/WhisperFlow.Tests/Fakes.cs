@@ -70,6 +70,7 @@ public sealed class FakeSpeechEngine : ISpeechEngine
     public float NoSpeech { get; set; } = 0.01f;
     public DecodingOptions? LastOptions { get; private set; }
     public TaskCompletionSource? Gate { get; set; }
+    public Exception? Fail { get; set; }
 
     public EngineLoadInfo Load(string modelPath, string modelId, bool useGpu)
     {
@@ -88,6 +89,7 @@ public sealed class FakeSpeechEngine : ISpeechEngine
     {
         LastOptions = options;
         if (Gate is { } g) await g.Task.WaitAsync(ct);
+        if (Fail is { } fail) throw fail;
         var seg = new TranscriptSegment(0, TimeSpan.Zero, TimeSpan.FromSeconds(1), Text, options.Language, 0.9f, 0.5f, NoSpeech);
         return new TranscriptionResult(Text, [seg], options.Language, 12, Current?.Backend ?? "?");
     }
